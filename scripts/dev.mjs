@@ -4,7 +4,8 @@ import { spawn } from "node:child_process";
 
 const procs = [
   ["server", ["run", "dev", "-w", "server"]],
-  ["web", ["run", "dev", "-w", "web"]],
+  // Extra args go to Vite, e.g. `npm run dev -- --host` to open the dashboard from a phone on the same Wi-Fi.
+  ["web", ["run", "dev", "-w", "web", ...(process.argv.length > 2 ? ["--", ...process.argv.slice(2)] : [])]],
 ].map(([name, args]) => {
   // shell: true so `npm` resolves to npm.cmd on Windows.
   const p = spawn("npm", args, { stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" });

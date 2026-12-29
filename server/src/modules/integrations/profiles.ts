@@ -21,7 +21,7 @@ export type ImportKind = (typeof IMPORT_KINDS)[number];
 export const FIELDS = {
   sales: ["invoice_no", "date", "customer_phone", "customer_name", "item_code", "barcode", "item_name",
     "qty_units", "qty", "unit", "unit_price_rs", "line_total_rs", "payment_method"],
-  customers: ["external_id", "name", "phone"],
+  customers: ["external_id", "name", "phone", "khata_balance_rs", "refill_consent"],
   stock: ["item_code", "barcode", "brand_name", "salt", "batch_no", "expiry_date", "qty_units", "cost_rs", "retail_rs"],
 } as const satisfies Record<ImportKind, readonly string[]>;
 
@@ -59,6 +59,9 @@ const GENERIC: Record<ImportKind, Aliases> = {
     external_id: ["external_id", "customer id", "customer code", "id", "code", "party code", "account no"],
     name: ["name", "customer name", "customer", "patient name", "party name", "full name"],
     phone: ["phone", "mobile", "mobile no", "mobile number", "phone no", "contact", "contact no", "cell", "whatsapp"],
+    khata_balance_rs: ["khata_balance_rs", "khata balance", "khata", "udhaar", "udhar", "outstanding", "amount due", "due",
+      "balance due", "credit balance", "receivable"],
+    refill_consent: ["refill_consent", "refill consent", "consent", "whatsapp consent", "refill reminders", "reminders"],
   },
   stock: {
     item_code: ["item_code", "item code", "code", "product code", "sku", "item id", "product id"],
@@ -189,8 +192,10 @@ export const TEMPLATE: Record<ImportKind, TemplateSheet> = {
       { field: "external_id", header: "Customer ID", note: "Your POS's customer code (optional)", text: true },
       { field: "name", header: "Name" },
       { field: "phone", header: "Phone", note: "03xx-xxxxxxx", text: true },
+      { field: "khata_balance_rs", header: "Khata Balance Rs", note: "Optional. What the customer owes now; blank = nothing owed" },
+      { field: "refill_consent", header: "Refill Consent", note: "Optional. yes = agreed to WhatsApp refill reminders; blank = no" },
     ],
-    example: ["EXAMPLE-C001", "Ahmed Raza", "0300-1234567"],
+    example: ["EXAMPLE-C001", "Ahmed Raza", "0300-1234567", "1500", "yes"],
   },
   stock: {
     sheet: "Stock",
@@ -217,18 +222,20 @@ export const TEMPLATE_INSTRUCTIONS: string[] = [
   "2. Delete the grey EXAMPLE row, or leave it: rows starting with EXAMPLE- are skipped.",
   "3. Dates: DD/MM/YYYY (05/12/2026). Expiry can be MM/YYYY. Phones: 0300-1234567. Amounts in rupees (1,250 or Rs 1,250).",
   "4. Sales: one row per item; rows with the same Invoice No are one bill. Unit = tablet, strip or box.",
-  "5. Stock: the quantity you have NOW for each batch (a snapshot). Tick 'full stock list' when uploading every item, so sold-out batches go to 0.",
-  "6. Upload the file on the POS link page: you'll see a preview first, then press Import. Uploading the same file again never makes duplicates.",
-  "7. You can also upload a CSV file (one sheet) or your own POS's export; check the preview.",
+  "5. Customers (optional columns): Khata Balance Rs = what the customer owes today (blank = nothing owed); Refill Consent = yes only if the customer agreed to WhatsApp refill reminders (blank = no reminders).",
+  "6. Stock: the quantity you have NOW for each batch (a snapshot). Tick 'full stock list' when uploading every item, so sold-out batches go to 0.",
+  "7. Upload the file on the POS link page: you'll see a preview first, then press Import. Uploading the same file again never makes duplicates.",
+  "8. You can also upload a CSV file (one sheet) or your own POS's export; check the preview.",
   "",
   "Roman Urdu",
   "1. Sales, Customers aur Stock sheets bharein (jo zaroori ho; baqi khali chhor dein). Pehli header line na mitayen.",
   "2. Grey EXAMPLE wali line mita dein ya rehne dein: EXAMPLE- se shuru hone wali lines import nahin hoti.",
   "3. Tareekh: DD/MM/YYYY (05/12/2026). Expiry MM/YYYY bhi chalegi. Phone: 0300-1234567. Raqam rupay mein (1,250 ya Rs 1,250).",
   "4. Sales: har dawai ki alag line; aik bill ki saari lines ka Invoice No aik jaisa ho. Unit = tablet, strip ya box.",
-  "5. Stock: har batch ka ABHI ka stock likhein. Agar poori stock list upload kar rahe hain to 'full stock list' tick karein, khatam hone wale batch 0 ho jayein ge.",
-  "6. POS link page par file upload karein: pehle preview aaye ga, phir Import dabayen. Wohi file dobara upload karne se kuch double nahin hota.",
-  "7. CSV file (aik sheet) ya apne POS ki export bhi upload kar sakte hain; preview zaroor dekhein.",
+  "5. Customers (ikhtiyari columns): Khata Balance Rs = customer ka aaj tak ka udhaar (khali = koi udhaar nahin); Refill Consent = yes sirf tab jab customer ne WhatsApp refill reminder ki ijazat di ho (khali = reminder nahin).",
+  "6. Stock: har batch ka ABHI ka stock likhein. Agar poori stock list upload kar rahe hain to 'full stock list' tick karein, khatam hone wale batch 0 ho jayein ge.",
+  "7. POS link page par file upload karein: pehle preview aaye ga, phir Import dabayen. Wohi file dobara upload karne se kuch double nahin hota.",
+  "8. CSV file (aik sheet) ya apne POS ki export bhi upload kar sakte hain; preview zaroor dekhein.",
 ];
 
 /** Header matching ignores case, spaces and punctuation; '#' reads as 'no' ("Bill #" = "Bill No."). */

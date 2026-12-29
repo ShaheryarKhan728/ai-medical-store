@@ -194,7 +194,8 @@ CREATE TABLE IF NOT EXISTS order_line (
   unit_price INTEGER,
   substitute_for_medicine_id INTEGER REFERENCES medicine(id),
   approved INTEGER NOT NULL DEFAULT 0,
-  note TEXT
+  note TEXT,
+  qty_unit TEXT                   -- the unit the customer asked in (unit / strip / box), so the bill echoes it
 );
 
 -- Out-of-stock demand: things customers asked for that we couldn't supply.

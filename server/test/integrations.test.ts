@@ -673,3 +673,51 @@ describe("schema migration", () => {
     }
   });
 });
+
+describe("customers: optional khata balance and refill consent columns", () => {
+  it("sets the khata balance and records consent; blanks change nothing; re-import is idempotent", async () => {
+    const { ctx, csv, source } = await setup();
+    const s = await source("generic");
+    const body = `Name,Phone,Khata Balance Rs,Refill Consent
+Ahmed Raza,0300-1234567,"1,500",yes
+Nadia Khan,0333-5556667,,
+Bilal Shah,0345-1112223,250,no
+`;
+    const r = (await csv(`/api/integrations/sources/${s.id}/import/customers`, body)).json();
+    expect(r.errors).toEqual([]);
+    const bal = (phone: string) => (ctx.db.prepare(`SELECT COALESCE(SUM(CASE kind WHEN 'debit' THEN amount ELSE -amount END),0) AS b
+      FROM khata_entry k JOIN customer c ON c.id = k.customer_id WHERE c.phone = ?`).get(phone) as { b: number }).b;
+    const consent = (phone: string) => (ctx.db.prepare(`SELECT e.granted, e.source FROM consent_event e JOIN customer c ON c.id = e.customer_id
+      WHERE c.phone = ? AND e.purpose = 'refill_reminders' ORDER BY e.id DESC LIMIT 1`).get(phone) as { granted: number; source: string } | undefined);
+    expect(bal("+923001234567")).toBe(150000);       // Ahmed is seeded with consent already
+    expect(consent("+923001234567")!.granted).toBe(1);
+    expect(bal("+923335556667")).toBe(0);
+    expect(consent("+923335556667")).toBeUndefined(); // blank consent = none recorded = no reminders
+    expect(bal("+923451112223")).toBe(25000);
+    expect(consent("+923451112223")).toBeUndefined(); // "no" for a customer who never consented changes nothing
+
+    // Paid down in the other POS: the next import sets the new balance with one credit entry.
+    await csv(`/api/integrations/sources/${s.id}/import/customers`, "Name,Phone,Khata Balance Rs,Refill Consent\nAhmed Raza,0300-1234567,500,no\n");
+    expect(bal("+923001234567")).toBe(50000);
+    expect(consent("+923001234567")).toEqual({ granted: 0, source: "pos_import" });
+    const again = (await csv(`/api/integrations/sources/${s.id}/import/customers`, "Name,Phone,Khata Balance Rs,Refill Consent\nAhmed Raza,0300-1234567,500,no\n")).json();
+    expect(again.skipped).toBe(1);
+    expect((ctx.db.prepare("SELECT COUNT(*) AS n FROM khata_entry").get() as { n: number }).n).toBe(3);
+  });
+
+  it("rejects a bad balance or consent value for that row only", async () => {
+    const { csv, source } = await setup();
+    const s = await source("generic");
+    const r = (await csv(`/api/integrations/sources/${s.id}/import/customers`,
+      "Name,Phone,Khata Balance Rs,Refill Consent\nA,0300-1234567,abc,\nB,0333-5556667,,maybe\nC,0345-1112223,100,haan\n")).json();
+    expect(r.errors.map((e: { row: number }) => e.row)).toEqual([2, 3]);
+    expect(r.created).toBe(1); // only C: A and B errored
+  });
+
+  it("the template has the two optional columns", async () => {
+    const { app } = await setup();
+    const t = await app.inject("/api/integrations/template/customers.csv");
+    expect(t.body.split(/\r?\n/)[0]).toContain("Khata Balance Rs");
+    expect(t.body.split(/\r?\n/)[0]).toContain("Refill Consent");
+  });
+});

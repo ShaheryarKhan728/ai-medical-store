@@ -32,10 +32,11 @@ function geminiSchema(): Record<string, unknown> {
 /**
  * The whole Gemini request shape lives here, in one place.
  *
- * NOTE: written from memory of the v1beta `generateContent` API and NOT checked against Google's
- * docs from this codebase. Check it against Google's current Gemini API reference (endpoint,
- * `x-goog-api-key` header, `inline_data`, `systemInstruction`, `generationConfig.responseMimeType`
- * and `responseJsonSchema`) before relying on it. Alternative: Gemini also offers an
+ * Field names checked on 2026-12-29 against Google's v1beta discovery document
+ * (https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta): Part.inlineData
+ * {mimeType, data}, GenerateContentRequest.systemInstruction, GenerationConfig.responseMimeType and
+ * responseJsonSchema, Candidate.finishReason, PromptFeedback.blockReason. Not yet run with a real key.
+ * Alternative: Gemini also offers an
  * OpenAI-compatible endpoint (https://generativelanguage.googleapis.com/v1beta/openai/), which can
  * be used with RX_PROVIDER=openai_compat, RX_MODEL_URL set to it and RX_MODEL_API_KEY = the key.
  */
@@ -47,7 +48,7 @@ export function buildGeminiRequest(model: string, image: RxImage, baseUrl = GEMI
       contents: [{
         role: "user",
         parts: [
-          { inline_data: { mime_type: image.mediaType, data: image.base64 } },
+          { inlineData: { mimeType: image.mediaType, data: image.base64 } },
           { text: USER_PROMPT },
         ],
       }],
@@ -72,7 +73,7 @@ const GeminiReply = z.object({
   }).passthrough()).optional(),
 }).passthrough();
 
-const REFUSAL_FINISH = new Set(["SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY"]);
+const REFUSAL_FINISH = new Set(["SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT"]);
 
 /** Turn a generateContent reply into RxResult, or throw RxExtractionError. */
 export function parseGeminiReply(data: unknown): RxResult {

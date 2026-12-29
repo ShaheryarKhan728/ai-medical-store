@@ -9,15 +9,18 @@ const pick = (lang: Lang, t: L3) => t[lang];
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 /** "2 patte", "1 box", "15 گولیاں" from a unit count. */
-export function describeQty(m: Pick<MedicineRow, "form" | "units_per_strip" | "strips_per_box">, units: number, lang: Lang): string {
+export function describeQty(m: Pick<MedicineRow, "form" | "units_per_strip" | "strips_per_box">, units: number, lang: Lang,
+  asked?: "unit" | "strip" | "box" | null): string {
   const countable = m.form === "tablet" || m.form === "capsule";
   if (!countable) return `${units} ${pick(lang, { roman_ur: "adad", en: plural(units, "pc", "pcs"), ur: "عدد" })}`;
   const box = m.units_per_strip * m.strips_per_box;
-  if (m.strips_per_box > 1 && units % box === 0) {
+  // Echo the unit the customer asked in: "teen patte" stays "3 patte", not "1 dabba".
+  const preferStrip = asked === "strip" && m.units_per_strip > 1 && units % m.units_per_strip === 0;
+  if (asked !== "unit" && !preferStrip && m.strips_per_box > 1 && units % box === 0) {
     const n = units / box;
     return `${n} ${pick(lang, { roman_ur: plural(n, "dabba", "dabbe"), en: plural(n, "box", "boxes"), ur: plural(n, "ڈبہ", "ڈبے") })}`;
   }
-  if (m.units_per_strip > 1 && units % m.units_per_strip === 0) {
+  if (asked !== "unit" && m.units_per_strip > 1 && units % m.units_per_strip === 0) {
     const n = units / m.units_per_strip;
     return `${n} ${pick(lang, { roman_ur: plural(n, "patta", "patte"), en: plural(n, "strip", "strips"), ur: plural(n, "پتہ", "پتے") })}`;
   }
@@ -34,7 +37,7 @@ export function displayName(m: Pick<MedicineRow, "brand_name" | "salt">): string
   return s ? `${m.brand_name} ${s[0].replace(/\s+/g, "")}` : m.brand_name;
 }
 
-export interface BillLine { medicine: MedicineRow; qtyUnits: number; lineTotal: number }
+export interface BillLine { medicine: MedicineRow; qtyUnits: number; lineTotal: number; asked?: "unit" | "strip" | "box" | null }
 
 export const T = {
   welcome: (lang: Lang, store: string) => pick(lang, {
@@ -49,7 +52,7 @@ export const T = {
   }),
   bill: (lang: Lang, store: string, lines: BillLine[], total: number) => {
     const head = pick(lang, { roman_ur: `Aap ka bill — ${store}`, ur: `آپ کا بل — ${store}`, en: `Your bill — ${store}` });
-    const body = lines.map((l) => `• ${describeQty(l.medicine, l.qtyUnits, lang)} × ${displayName(l.medicine)} — ${formatPKR(l.lineTotal)}`);
+    const body = lines.map((l) => `• ${describeQty(l.medicine, l.qtyUnits, lang, l.asked)} × ${displayName(l.medicine)} — ${formatPKR(l.lineTotal)}`);
     const tot = pick(lang, { roman_ur: `Kul raqam: ${formatPKR(total)}`, ur: `کل رقم: ${formatPKR(total)}`, en: `Total: ${formatPKR(total)}` });
     return [head, ...body, tot].join("\n");
   },
