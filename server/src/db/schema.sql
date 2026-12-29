@@ -8,7 +8,9 @@ CREATE TABLE IF NOT EXISTS store (
   licence_no TEXT,
   pharmacist_name TEXT,
   address TEXT,
-  default_language TEXT NOT NULL DEFAULT 'roman_ur' CHECK (default_language IN ('roman_ur','ur','en'))
+  default_language TEXT NOT NULL DEFAULT 'roman_ur' CHECK (default_language IN ('roman_ur','ur','en')),
+  -- 1 = refill reminders name the medicine (DawaDesk style); 0 (default) = privacy, never named
+  reminder_names_medicine INTEGER NOT NULL DEFAULT 0 CHECK (reminder_names_medicine IN (0,1))
 );
 
 CREATE TABLE IF NOT EXISTS staff (
