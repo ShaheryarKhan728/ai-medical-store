@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, type KhataBalance } from "../api";
-import { formatDate, formatRs, rupeesToPaisa } from "../format";
+import { datePK, formatDate, formatRs, rupeesToPaisa } from "../format";
 import { Empty, ErrorLine, Load, Stat, useAction, useApi, WaButton } from "../ui";
 
 export default function Khata() {
@@ -37,7 +37,7 @@ export default function Khata() {
                           <div className="row-title">{k.name}</div>
                           <div className="row-sub muted">
                             {k.phone}
-                            {k.lastEntryAt ? ` · ${formatDate(k.lastEntryAt.slice(0, 10))}` : ""}
+                            {k.lastEntryAt ? ` · ${formatDate(datePK(k.lastEntryAt))}` : ""}
                           </div>
                         </div>
                         <b className="red">{formatRs(k.balance)}</b>
@@ -116,7 +116,7 @@ function Ledger({ customer, onChanged }: { customer: KhataBalance; onChanged: ()
                   <tbody>
                     {l.entries.map((e) => (
                       <tr key={e.id}>
-                        <td>{formatDate(e.createdAt?.slice(0, 10))}</td>
+                        <td>{formatDate(datePK(e.createdAt))}</td>
                         <td>{e.note ?? (e.saleId ? `Bill #${e.saleId}` : e.method ?? "")}</td>
                         <td className="num">{e.kind === "debit" ? formatRs(e.amount) : ""}</td>
                         <td className="num green">{e.kind === "credit" ? formatRs(e.amount) : ""}</td>

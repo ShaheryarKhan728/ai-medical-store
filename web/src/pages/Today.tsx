@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, type RefillPlan, type RefillsToday, type TodayRow } from "../api";
-import { daysLeftLabel, formatDate, isUrgent, todayPK } from "../format";
+import { datePK, daysLeftLabel, formatDate, isUrgent, todayPK } from "../format";
 import { Empty, ErrorLine, Load, Stat, useAction, useApi } from "../ui";
 
 const STATUS_LABEL: Record<string, string> = { sent: "Bheja", replied: "Jawab aaya", converted: "Wapas aaya", skipped: "Chhor diya" };
@@ -156,7 +156,7 @@ function Plans() {
                         ) : (
                           <span className="muted small">abhi nahin</span>
                         )}{" "}
-                        <span className="muted small">{formatDate(p.lastReminderDate ?? p.lastRemindedAt?.slice(0, 10))}</span>
+                        <span className="muted small">{formatDate(p.lastReminderDate ?? datePK(p.lastRemindedAt))}</span>
                       </td>
                     </tr>
                   );

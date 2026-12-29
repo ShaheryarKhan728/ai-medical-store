@@ -9,3 +9,5 @@ rx-bench-data/fonts/
 server/scripts/rx-bench-data/fonts/
 *.db-shm
 *.db-wal
+e2e/test-results/
+e2e/playwright-report/

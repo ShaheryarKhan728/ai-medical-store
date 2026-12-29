@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { api, type Conversation } from "../api";
+import { timePK } from "../format";
+import { Empty, ErrorLine, Load, useAction, useApi } from "../ui";
 
 /** Keep a chat box scrolled to the newest message (like WhatsApp). */
 function useScrollToEnd<T extends HTMLElement>(dep: unknown) {
@@ -9,8 +12,6 @@ function useScrollToEnd<T extends HTMLElement>(dep: unknown) {
   }, [dep]);
   return ref;
 }
-import { api, type Conversation } from "../api";
-import { Empty, ErrorLine, Load, useAction, useApi } from "../ui";
 
 const phoneOf = (c: Conversation) => c.phone ?? c.customerPhone ?? "";
 
@@ -26,6 +27,8 @@ function fileToBase64(f: File): Promise<string> {
 export default function Chats() {
   const convs = useApi(() => api.conversations(), []);
   const [phone, setPhone] = useState<string | null>(null);
+  // Bumped after every simulator message so the open thread re-fetches (same phone = same Thread instance).
+  const [sent, setSent] = useState(0);
   return (
     <section>
       <header className="page-head">
@@ -47,7 +50,7 @@ export default function Chats() {
                         <div className="row-title">{c.customerName ?? c.name ?? phoneOf(c)}</div>
                         <div className="row-sub muted ellipsis">{c.lastMessage ?? c.lastBody ?? ""}</div>
                       </div>
-                      <span className="muted small">{c.lastAt?.slice(11, 16)}</span>
+                      <span className="muted small">{timePK(c.lastAt)}</span>
                     </li>
                   ))}
                 </ul>
@@ -55,11 +58,12 @@ export default function Chats() {
             }
           </Load>
         </div>
-        <div className="card">{phone ? <Thread key={phone} phone={phone} /> : <p className="muted">Chat chunein.</p>}</div>
+        <div className="card">{phone ? <Thread key={phone} phone={phone} tick={sent} /> : <p className="muted">Chat chunein.</p>}</div>
         <Simulator
           onSent={(p) => {
             convs.reload();
             setPhone(p);
+            setSent((n) => n + 1);
           }}
         />
       </div>
@@ -67,8 +71,8 @@ export default function Chats() {
   );
 }
 
-function Thread({ phone }: { phone: string }) {
-  const msgs = useApi(() => api.conversation(phone), [phone]);
+function Thread({ phone, tick = 0 }: { phone: string; tick?: number }) {
+  const msgs = useApi(() => api.conversation(phone), [phone, tick]);
   const end = useScrollToEnd<HTMLDivElement>(msgs.data);
   return (
     <>
@@ -78,13 +82,13 @@ function Thread({ phone }: { phone: string }) {
           list.length === 0 ? (
             <p className="muted">Koi message nahin</p>
           ) : (
-            <div className="chat" ref={end}>
+            <div className="chat" ref={end} role="log" aria-label="Conversation">
               {list.map((m) => (
                 <div key={m.id} className={`bubble ${m.direction}`}>
                   {m.kind === "image" && m.mediaUrl ? <img src={m.mediaUrl} alt="Attachment" className="chat-img" /> : null}
                   {m.kind === "image" && !m.mediaUrl ? <i>[photo]</i> : null}
                   {m.body && <div className="pre-wrap">{m.body}</div>}
-                  <div className="bubble-time">{m.createdAt?.slice(11, 16)}</div>
+                  <div className="bubble-time">{timePK(m.createdAt)}</div>
                 </div>
               ))}
             </div>
@@ -121,7 +125,7 @@ function Simulator({ onSent }: { onSent: (phone: string) => void }) {
       <h2>WhatsApp simulator</h2>
       <p className="muted small">Demo: customer ban kar bot ko message bhejein (e.g. "Panadol 2 patte", "haan", "STOP").</p>
       <input type="tel" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From phone" />
-      <div className="chat sim" ref={simEnd}>
+      <div className="chat sim" ref={simEnd} role="log" aria-label="Customer chat">
         {log.map((m, i) => (
           <div key={i} className={`bubble ${m.who === "me" ? "in" : "out"}`}>
             <div className="pre-wrap">{m.text}</div>

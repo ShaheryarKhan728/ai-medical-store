@@ -14,14 +14,19 @@
     "build:web": "npm run build -w web",
     "test": "npm test -w server",
     "test:web": "npm test -w web",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web && tsc -p e2e/tsconfig.json",
     "seed": "npm run seed -w server",
-    "rx-bench": "npm run rx-bench -w server --"
+    "rx-bench": "npm run rx-bench -w server --",
+    "e2e": "playwright test -c e2e/playwright.config.ts --trace off",
+    "e2e:ui": "playwright test -c e2e/playwright.config.ts --ui"
   },
   "overrides": {
     "exceljs": {
       "unzipper": "^0.12.5",
       "uuid": "^11.1.1"
     }
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
   }
 }
