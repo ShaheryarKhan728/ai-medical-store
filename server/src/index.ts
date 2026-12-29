@@ -11,7 +11,7 @@ import { rxExtractorFromEnv } from "./modules/whatsapp/rx.js";
 const messaging: MessagingAdapter =
   cloudAdapterFromEnv() ?? (process.env.MESSAGING === "simulator" ? new SimulatorAdapter() : clickToChat);
 
-// Prescription reading only when ANTHROPIC_API_KEY is set.
+// Prescription reading only when RX_MODEL_URL points at a self-hosted open-source vision model (e.g. Ollama).
 const ctx: AppContext = { db: openDb(), messaging, now: () => new Date(), rx: rxExtractorFromEnv() };
 const app = await buildApp(ctx);
 
