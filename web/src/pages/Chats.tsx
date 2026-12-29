@@ -1,4 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+/** Keep a chat box scrolled to the newest message (like WhatsApp). */
+function useScrollToEnd<T extends HTMLElement>(dep: unknown) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [dep]);
+  return ref;
+}
 import { api, type Conversation } from "../api";
 import { Empty, ErrorLine, Load, useAction, useApi } from "../ui";
 
@@ -59,6 +69,7 @@ export default function Chats() {
 
 function Thread({ phone }: { phone: string }) {
   const msgs = useApi(() => api.conversation(phone), [phone]);
+  const end = useScrollToEnd<HTMLDivElement>(msgs.data);
   return (
     <>
       <h2>{phone}</h2>
@@ -67,7 +78,7 @@ function Thread({ phone }: { phone: string }) {
           list.length === 0 ? (
             <p className="muted">Koi message nahin</p>
           ) : (
-            <div className="chat">
+            <div className="chat" ref={end}>
               {list.map((m) => (
                 <div key={m.id} className={`bubble ${m.direction}`}>
                   {m.kind === "image" && m.mediaUrl ? <img src={m.mediaUrl} alt="Attachment" className="chat-img" /> : null}
@@ -89,6 +100,8 @@ function Simulator({ onSent }: { onSent: (phone: string) => void }) {
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [log, setLog] = useState<{ who: "me" | "bot"; text: string }[]>([]);
+  const simEnd = useScrollToEnd<HTMLDivElement>(log.length);
+  const [fileKey, setFileKey] = useState(0); // remount the file input so the sent photo's name clears
   const action = useAction();
   const send = async () => {
     if (!text.trim() && !file) return;
@@ -99,6 +112,7 @@ function Simulator({ onSent }: { onSent: (phone: string) => void }) {
       setLog((l) => [...l, { who: "me", text: mine }, ...(r.replies ?? []).map((t) => ({ who: "bot" as const, text: t }))]);
       setText("");
       setFile(null);
+      setFileKey((k) => k + 1);
       onSent(from);
     }
   };
@@ -107,7 +121,7 @@ function Simulator({ onSent }: { onSent: (phone: string) => void }) {
       <h2>WhatsApp simulator</h2>
       <p className="muted small">Demo: customer ban kar bot ko message bhejein (e.g. "Panadol 2 patte", "haan", "STOP").</p>
       <input type="tel" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From phone" />
-      <div className="chat sim">
+      <div className="chat sim" ref={simEnd}>
         {log.map((m, i) => (
           <div key={i} className={`bubble ${m.who === "me" ? "in" : "out"}`}>
             <div className="pre-wrap">{m.text}</div>
@@ -124,7 +138,7 @@ function Simulator({ onSent }: { onSent: (phone: string) => void }) {
         />
         <button className="btn wa" onClick={send} disabled={action.busy}>Bhejein</button>
       </div>
-      <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} aria-label="Prescription photo" />
+      <input key={fileKey} type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} aria-label="Prescription photo" />
       <ErrorLine error={action.error} />
     </div>
   );
