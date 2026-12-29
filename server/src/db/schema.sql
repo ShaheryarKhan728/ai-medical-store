@@ -173,6 +173,7 @@ CREATE TABLE IF NOT EXISTS orders (
   reviewed_by INTEGER REFERENCES staff(id),
   reminder_id INTEGER REFERENCES reminder(id),
   total INTEGER NOT NULL DEFAULT 0,
+  delivery_otp TEXT,               -- 4-digit code given to the customer on confirmation (delivery / pickup handover)
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
