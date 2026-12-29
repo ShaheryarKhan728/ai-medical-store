@@ -4,7 +4,7 @@ WhatsApp-first software for Pakistani medical stores: refill reminders, expiry r
 khata and JazzCash/Easypaisa, a WhatsApp ordering bot in Roman Urdu/Urdu/English that reads
 prescriptions with AI (pharmacist approves every line), and an owner dashboard.
 
-- Plan: [docs/PLAN.md](docs/PLAN.md) · API contract: [docs/API.md](docs/API.md)
+- Plan: [docs/PLAN.md](docs/PLAN.md) · SaaS plan: [docs/SAAS-PLAN.md](docs/SAAS-PLAN.md) · Backlog: [docs/BACKLOG.md](docs/BACKLOG.md) · API contract: [docs/API.md](docs/API.md)
 - Research: [docs/research/reel-product-and-competitors.md](docs/research/reel-product-and-competitors.md)
 
 ## Run
