@@ -8,6 +8,7 @@ import { plugin as pos } from "./modules/pos/index.js";
 import { plugin as whatsapp } from "./modules/whatsapp/index.js";
 import { plugin as reports } from "./modules/reports/index.js";
 import { plugin as core } from "./modules/core.js";
+import { plugin as integrations } from "./modules/integrations/index.js";
 
 export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   const app = Fastify({ logger: process.env.NODE_ENV !== "test" && !process.env.VITEST });
@@ -27,5 +28,6 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   await app.register(pos, { prefix: "/api/pos", ctx });
   await app.register(whatsapp, { prefix: "/api/whatsapp", ctx });
   await app.register(reports, { prefix: "/api/reports", ctx });
+  await app.register(integrations, { prefix: "/api/integrations", ctx });
   return app;
 }
