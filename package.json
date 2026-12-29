@@ -7,13 +7,16 @@
     "web"
   ],
   "scripts": {
-    "dev": "npm run dev -w server",
+    "setup": "npm install && npm run seed",
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "npm run dev -w server",
     "dev:web": "npm run dev -w web",
     "build:web": "npm run build -w web",
     "test": "npm test -w server",
     "test:web": "npm test -w web",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
-    "seed": "npm run seed -w server"
+    "seed": "npm run seed -w server",
+    "rx-bench": "npm run rx-bench -w server --"
   },
   "overrides": {
     "exceljs": {

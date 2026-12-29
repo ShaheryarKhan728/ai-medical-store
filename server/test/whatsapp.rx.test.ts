@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { makeTestApp } from "./helpers.js";
-import { FakeRxExtractor, OpenSourceRxExtractor, RX_DEFAULT_MODEL, RxExtractionError, extractJson, rxExtractorFromEnv, toRxResult, type RxExtractor } from "../src/modules/whatsapp/rx.js";
+import { FakeRxExtractor, OcrRxExtractor, OpenSourceRxExtractor, RX_JSON_DEFAULT_MODEL, RxExtractionError, extractJson, rxExtractorFromEnv, toRxResult, type RxExtractor } from "../src/modules/whatsapp/rx.js";
 import { searchMedicines, stockUnits } from "../src/modules/inventory/service.js";
 
 const AHMED = "+923001234567";
@@ -132,7 +132,7 @@ describe("OpenSourceRxExtractor", () => {
     expect(out).toEqual({ lines: [{ name: "Norvasc", strength: "5mg", dosage: "1+0+0", durationDays: 30, qty: undefined }], notes: undefined });
     expect(calls[0]!.url).toBe("http://gpu-box:11434/v1/chat/completions");
     const body = JSON.parse(String(calls[0]!.init.body));
-    expect(body.model).toBe(RX_DEFAULT_MODEL);
+    expect(body.model).toBe(RX_JSON_DEFAULT_MODEL);
     expect(body.temperature).toBe(0);
     expect(body.response_format.type).toBe("json_schema");
     expect(body.response_format.json_schema.schema.properties.lines).toBeDefined();
@@ -173,11 +173,14 @@ describe("OpenSourceRxExtractor", () => {
     expect(r.notes).toBe("blurry Image does not look like a prescription. Unsure reading: Glucofage?");
   });
 
-  it("is only enabled when RX_MODEL_URL is set; no paid API key is used", () => {
+  it("is off unless configured; RX_MODEL_URL alone means the OCR pipeline; JSON mode with RX_PROVIDER=openai_compat", () => {
     expect(rxExtractorFromEnv({})).toBeUndefined();
     expect(rxExtractorFromEnv({ ANTHROPIC_API_KEY: "sk-test" })).toBeUndefined();
-    const x = rxExtractorFromEnv({ RX_MODEL_URL: "http://localhost:11434/v1", RX_MODEL: "minicpm-v" }) as OpenSourceRxExtractor;
+    const ocr = rxExtractorFromEnv({ RX_MODEL_URL: "http://localhost:11434/v1" }) as OcrRxExtractor;
+    expect(ocr).toBeInstanceOf(OcrRxExtractor);
+    expect(ocr.model).toBe("glm-ocr:q8_0");
+    const x = rxExtractorFromEnv({ RX_PROVIDER: "openai_compat", RX_MODEL_URL: "http://localhost:11434/v1", RX_MODEL: "qwen2.5vl:7b" }) as OpenSourceRxExtractor;
     expect(x).toBeInstanceOf(OpenSourceRxExtractor);
-    expect(x.model).toBe("minicpm-v");
+    expect(x.model).toBe("qwen2.5vl:7b");
   });
 });
