@@ -38,14 +38,15 @@ Targets in Pakistan (research §3.1): **PharNix** (desktop, offline SQLite + clo
 Excel/CSV exports, which most local POS software can produce. None of them publishes an API, so
 the integration works over files and a small push API rather than vendor APIs:
 
-1. **Import profiles:** saved column mappings for each POS's export of sales, customers and
-   stock (CSV/XLSX). Built-in presets for PharNix, KarobarPlus, SellyPOS and "generic" are
-   placeholders until we have real sample exports. The owner can also map columns in the UI.
-2. **Ingest API:** `POST /api/integrations/:sourceId/{sales,customers,stock}` with a per-source
-   API key, idempotent on the external id. Any POS vendor, a sync script or Zapier-style tool can
-   push to it.
-3. **Sync agent (later):** a small Windows tray app that watches the POS export folder (or reads
-   PharNix's local SQLite, read-only) and pushes to the ingest API.
+Owner decision (2026-12-29): no POS comes first, and there is no Windows sync app. Two ways in:
+
+1. **Excel upload (primary):** an upload button on the "POS link" page takes an `.xlsx` (or CSV)
+   in **our own template** (download it from the page: sheets Sales, Customers, Stock plus
+   instructions). There's a preview step before import. Column-mapping presets for PharNix,
+   KarobarPlus and SellyPOS exports are kept only as labelled examples.
+2. **Push API:** `POST /api/integrations/push/{sales,customers,stock}` with a per-source API key,
+   idempotent on the external id, for POS vendors or scripts that want to sync automatically.
+3. *(dropped)* Windows sync agent.
 4. **Store mode:** `pos_mode = 'builtin' | 'external'`. In external mode, imported sales record
    history and enrol refills but don't deduct our stock. Stock comes from the stock snapshot
    import, which replaces quantities per batch. Our counter POS screen is hidden.
@@ -109,4 +110,4 @@ distributor ordering over WhatsApp.
    prescription images (Claude Opus 5.6 requirement).
 5. Re-check current Punjab/Sindh/ICT e-pharmacy rules before taking online orders.
 6. ~~Name the medicine in refill reminders?~~ Decided 2026-12-29: yes, by default (setting can turn it off).
-7. Which POS systems the first stores actually use, and a sample export file (sales, customers, stock) from each, to replace the placeholder presets.
+7. ~~Which POS first?~~ Decided 2026-12-29: none in particular. Excel upload in our template + push API; no Windows app.
