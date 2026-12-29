@@ -53,8 +53,10 @@ const CUSTOMERS: [string, string, string][] = [
 export function seed(db: DB): void {
   if (db.prepare("SELECT 1 FROM store WHERE id = 1").get()) return;
   tx(db, () => {
-    db.prepare("INSERT INTO store (id, name, phone, licence_no, pharmacist_name, address) VALUES (1,?,?,?,?,?)")
-      .run("Shifa Medical Store", "+924235550000", "DSL-LHR-12345", "Ph. Sana Tariq", "Main Boulevard, Gulberg, Lahore");
+    db.prepare(`INSERT INTO store (id, name, phone, licence_no, pharmacist_name, address, jazzcash_number, easypaisa_number)
+      VALUES (1,?,?,?,?,?,?,?)`)
+      .run("Shifa Medical Store", "+924235550000", "DSL-LHR-12345", "Ph. Sana Tariq", "Main Boulevard, Gulberg, Lahore",
+        "+923035550000", "+923455550000");
     const st = db.prepare("INSERT INTO staff (name, phone, role) VALUES (?,?,?)");
     st.run("Owner", "+923000000001", "owner");
     st.run("Ph. Sana Tariq", "+923000000002", "pharmacist");

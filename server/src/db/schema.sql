@@ -8,7 +8,9 @@ CREATE TABLE IF NOT EXISTS store (
   licence_no TEXT,
   pharmacist_name TEXT,
   address TEXT,
-  default_language TEXT NOT NULL DEFAULT 'roman_ur' CHECK (default_language IN ('roman_ur','ur','en'))
+  default_language TEXT NOT NULL DEFAULT 'roman_ur' CHECK (default_language IN ('roman_ur','ur','en')),
+  jazzcash_number TEXT,           -- E.164 mobile wallet for khata payments (M3), shown in khata reminders
+  easypaisa_number TEXT           -- E.164 mobile wallet for khata payments (M3)
 );
 
 CREATE TABLE IF NOT EXISTS staff (

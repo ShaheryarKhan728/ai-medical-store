@@ -35,11 +35,21 @@ shape of endpoints listed here without updating this file.
 - Reminder text never names the medicine. Example (roman_ur): "Ahmed sahab, Shifa Medical Store se salam. Aap ki dawai 3 din mein khatam ho jaye gi. Bhej dein? Jawab dein: HAAN. Band karne ke liye STOP likhein."
 
 ## POS & khata — `/pos` (feature/pos-khata)
-- `POST /pos/sales {customerId?, customerPhone?, customerName?, paymentMethod, discount?, lines:[{medicineId, qty, unit:'unit'|'strip'|'box', dosePerDay?, conditionTag?}], orderId?, reminderId?}` → `{saleId, total, lines, receiptText, receiptLink}`; FEFO deduction; Rx-only lines need `pharmacistId`; lines with `dosePerDay` enrol into refills (consent required); khata payment requires a customer and adds a debit
-- `GET /pos/sales?date=` · `GET /pos/sales/:id`
-- `GET /pos/khata` → customers with outstanding balance · `GET /pos/khata/:customerId` → ledger
-- `POST /pos/khata/:customerId/payments {amount, method}`
-- `GET /pos/khata/:customerId/reminder` → `{text, link}` incl. JazzCash/Easypaisa payment note from store settings
+- `POST /pos/sales {customerId? | customerPhone? (+customerName? +customerLanguage?), refillConsent?, paymentMethod: 'cash'|'card'|'jazzcash'|'easypaisa'|'khata', channel?: 'counter'|'whatsapp'|'refill', discount?, pharmacistId?, staffId?, lines:[{medicineId, qty, unit:'unit'|'strip'|'box', dosePerDay?, conditionTag?}], orderId?, reminderId?}` → 201 `{saleId, customerId, subtotal, discount, total, lines:[{medicineId, brandName, qtyUnits, qtyText, unitPrice, lineTotal}], refillPlans:[{medicineId, runOutDate}], refillSkipped: medicineId[], receiptText, receiptLink}`
+  - Customer: `customerId` (404 if unknown) or `customerPhone`; an existing phone is reused (name/language updated only if sent), a new phone needs `customerName` (400 otherwise).
+  - FEFO batch deduction; whole sale is atomic (409 on short stock, nothing written). Rx-only lines need `pharmacistId` of a staff member with role `pharmacist` (400 otherwise).
+  - `discount` is capped at the subtotal. `paymentMethod: 'khata'` requires a customer and adds a debit for the total.
+  - Lines with `dosePerDay` enrol into refills when the customer has refill consent. `refillConsent: true` records counter consent only if the customer has **no prior** refill consent record (a STOP opt-out is never overridden). Lines not enrolled are listed in `refillSkipped`.
+  - `reminderId` marks that refill reminder converted.
+  - `receiptText`: store name, address, licence no, pharmacist name, bill no + date, customer, lines in boxes/strips/units with Rs amounts, subtotal/discount, total, payment method, "Shukriya". `receiptLink` is a `wa.me` click-to-chat link with the receipt (null for walk-in sales without a customer).
+- `GET /pos/sales?date=YYYY-MM-DD` (default today) → `{date, count, total, sales:[{saleId, createdAt, channel, customerId, customerName, customerPhone, lineCount, subtotal, discount, total, paymentMethod}]}`
+- `GET /pos/sales/:id` → `{saleId, saleDate, createdAt, channel, subtotal, discount, total, paymentMethod, staffId, orderId, customer|null, lines:[…as above], batchLines:[{id, medicineId, brandName, batchId, batchNo, expiryDate, qtyUnits, unitPrice, lineTotal}], receiptText, receiptLink}` · 404
+- `GET /pos/khata` → `{total, customers:[{customerId, name, phone, language, balance, lastEntryAt}]}` — only balances > 0 (debits − credits), largest first
+- `GET /pos/khata/:customerId` → `{customer, balance, entries:[{id, kind:'debit'|'credit', amount, saleId, method, note, createdAt, balance}]}` — oldest first, `balance` is the running balance · 404
+- `POST /pos/khata/:customerId/payments {amount, method:'cash'|'card'|'jazzcash'|'easypaisa', note?}` → 201 `{entryId, balance}`; 400 if nothing is owed or `amount` exceeds the balance
+- `GET /pos/khata/:customerId/reminder` → `{customerId, language, amountDue, text, link, consent}`; text in the customer's language (roman_ur / ur / en) with amount due and a JazzCash/Easypaisa payment note from store settings; never names medicines. `consent` is the customer's `khata_reminders` consent: when false the text is still returned but must not be sent on WhatsApp. 409 if nothing is owed.
+- `GET /pos/settings` → `{jazzcashNumber, easypaisaNumber}` · `PATCH /pos/settings {jazzcashNumber?, easypaisaNumber?}` (Pakistani mobile, stored E.164; `null` clears). Stored in `store.jazzcash_number` / `store.easypaisa_number`.
+- Service exports: `createSale(ctx, input: SaleInput): SaleResult` (joins a caller's open transaction via a savepoint), `saleInput`, `renderReceipt(ctx, saleId)`, `listSales(ctx, date?)`, `getSale(ctx, saleId)`, `salesSummary(ctx, from, to)` → `{byChannel:{counter, whatsapp, refill}, total, count}` (inclusive dates), `khataBalance(ctx, customerId)`, `khataOutstanding(ctx)`, `khataOutstandingTotal(ctx)` → paisa, `khataLedger(ctx, customerId)`, `recordKhataPayment(ctx, customerId, {amount, method, note?})`, `khataReminder(ctx, customerId)`, `renderKhataReminder(lang, name, amountDue, store)`
 
 ## WhatsApp & orders — `/whatsapp` (feature/whatsapp-ai-bot)
 - `GET /whatsapp/webhook` (Meta verify) · `POST /whatsapp/webhook` (Meta Cloud API payload)
