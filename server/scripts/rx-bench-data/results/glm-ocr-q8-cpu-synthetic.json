@@ -1,0 +1,1821 @@
+{
+  "generatedAt": "2026-12-29T19:16:48.019Z",
+  "images": 36,
+  "providers": [
+    {
+      "name": "glm-ocr (Ollama, CPU)",
+      "provider": "ocr",
+      "model": "glm-ocr:q8_0",
+      "images": 36,
+      "ok": 36,
+      "errors": 0,
+      "recall": 0.9830508474576272,
+      "precision": 0.9747899159663865,
+      "strengthAccuracy": 0.967391304347826,
+      "dosageAccuracy": 0.896551724137931,
+      "meanLatencyMs": 2972,
+      "medianLatencyMs": 3048,
+      "runs": [
+        {
+          "image": "rx-001.jpg",
+          "ok": true,
+          "latencyMs": 2800,
+          "lines": [
+            {
+              "name": "Calamox",
+              "strength": "625mg",
+              "dosage": "1+1+1",
+              "durationDays": 3
+            },
+            {
+              "name": "Norvasc",
+              "strength": "5mg",
+              "dosage": "1 tab at night",
+              "durationDays": 5
+            },
+            {
+              "name": "Concor",
+              "strength": "5mg",
+              "dosage": "1-0-1"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Hamza Qureshi\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Sana Bibi Age: 41y Date: 17/4/26\n\nRx\n\n1. Tab. Calamox 62Smg\n1+1+1 x 3 days\n\n2. Tab. Norvasc Smg\n1 tab at night x 5 days\n\n3. Tab. Concor Smg\n1-0-1\n\nSignature",
+          "score": {
+            "expected": 3,
+            "extracted": 3,
+            "matched": 3,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 3,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Calamox",
+                "got": "Calamox"
+              },
+              {
+                "expected": "Norvasc",
+                "got": "Norvasc"
+              },
+              {
+                "expected": "Concor",
+                "got": "Concor"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-002.jpg",
+          "ok": true,
+          "latencyMs": 3205,
+          "lines": [
+            {
+              "name": "Norvasc",
+              "strength": "5mg",
+              "dosage": "0+0+1"
+            },
+            {
+              "name": "Amlopin",
+              "strength": "5mg",
+              "dosage": "1+1+1"
+            },
+            {
+              "name": "Surbex Z",
+              "dosage": "1 tab at night",
+              "durationDays": 30
+            },
+            {
+              "name": "Calamox",
+              "strength": "625mg",
+              "dosage": "BD",
+              "durationDays": 30
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Hamza Qureshi\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Kashif Mehmood Age: 51y Date: 11/12/26\n\nRx\n\n1. Tab. Norvasc 5mg\n   0+0+1\n\n2. Tab. Amlopin 5mg\n   1+1+1\n\n3. Tab. Surbex Z\n   1 tab at night 1/12\n\n4. Tab. Calamox 625mg\n   BD 1/12\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Norvasc",
+                "got": "Norvasc"
+              },
+              {
+                "expected": "Amlopin",
+                "got": "Amlopin"
+              },
+              {
+                "expected": "Surbex Z",
+                "got": "Surbex Z"
+              },
+              {
+                "expected": "Calamox",
+                "got": "Calamox"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-003.jpg",
+          "ok": true,
+          "latencyMs": 2508,
+          "lines": [
+            {
+              "name": "Glucophage",
+              "strength": "500mg",
+              "dosage": "0+0+1",
+              "durationDays": 7
+            },
+            {
+              "name": "Norvasc",
+              "strength": "5mg",
+              "dosage": "0+0+1",
+              "durationDays": 14
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Nadia Rehman\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nFamily Health Centre, G-9, Islamabad · Ph: 042-0000000\n\nName: Kashif Mehmood Age: 634 Date: 12/11/26\n\nRx\n\n1. Tab. Glucophage 500mg\n0+0+1 1/52\n\n2. Tab. Norvasc smg\n0+0+1 2/52\n\nSignature",
+          "score": {
+            "expected": 2,
+            "extracted": 2,
+            "matched": 2,
+            "strengthTotal": 2,
+            "strengthCorrect": 2,
+            "dosageTotal": 2,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Glucophage",
+                "got": "Glucophage"
+              },
+              {
+                "expected": "Norvasc",
+                "got": "Norvasc"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-004.jpg",
+          "ok": true,
+          "latencyMs": 3091,
+          "lines": [
+            {
+              "name": "Augmentin",
+              "strength": "625mg",
+              "dosage": "TDS",
+              "durationDays": 3
+            },
+            {
+              "name": "Glucophage",
+              "strength": "500mg",
+              "dosage": "HS"
+            },
+            {
+              "name": "Motilium",
+              "strength": "10mg",
+              "dosage": "BD"
+            },
+            {
+              "name": "Thyroxin",
+              "strength": "50mcg",
+              "dosage": "1-0-1"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Ayesha Kamran\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Sana Bibi Age: 11/2/26\n\nRx\n\n1. Tab. Augmentin 625mg\nTDS x 3 days\n\n2. Tab. Glucophage 500mg\nHS 1112\n\n3. Tab. Motilium 10mg\nBD 1112\n\n4. Tab. Thyroxin 50mcg\n1-0-1 2152\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 4,
+            "strengthCorrect": 4,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Augmentin",
+                "got": "Augmentin"
+              },
+              {
+                "expected": "Glucophage",
+                "got": "Glucophage"
+              },
+              {
+                "expected": "Motilium",
+                "got": "Motilium"
+              },
+              {
+                "expected": "Thyroxin",
+                "got": "Thyroxin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-005.jpg",
+          "ok": true,
+          "latencyMs": 2849,
+          "lines": [
+            {
+              "name": "Lipiget",
+              "strength": "10mg",
+              "dosage": "1+0+0",
+              "durationDays": 30
+            },
+            {
+              "name": "Norvasc",
+              "strength": "5mg",
+              "dosage": "1 tab at night"
+            },
+            {
+              "name": "Concor",
+              "strength": "5mg",
+              "dosage": "1+1+1",
+              "durationDays": 30
+            },
+            {
+              "name": "Amlopin",
+              "strength": "5mg"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Farah Siddiqui\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Maryam Jabal Date: 20/6/26\n\nRx\n\n1. Fab. Lipiget 10mg\n1+0+0 1/12\n\n2. Fab. Norvasc 5mg\n1 tab at night\n\n3. Fab. Concor 5mg\n1+1+1 1/12\n\n4. Fab. Amlopin 5mg\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 4,
+            "strengthCorrect": 4,
+            "dosageTotal": 4,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Lipiget",
+                "got": "Lipiget"
+              },
+              {
+                "expected": "Norvasc",
+                "got": "Norvasc"
+              },
+              {
+                "expected": "Concor",
+                "got": "Concor"
+              },
+              {
+                "expected": "Amlopin",
+                "got": "Amlopin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-006.jpg",
+          "ok": true,
+          "latencyMs": 3206,
+          "lines": [
+            {
+              "name": "Calamox",
+              "strength": "625mg",
+              "dosage": "TDS",
+              "durationDays": 30
+            },
+            {
+              "name": "Xynosine",
+              "dosage": "2 tsp TDS",
+              "durationDays": 7
+            },
+            {
+              "name": "Glucophage",
+              "strength": "500mg",
+              "dosage": "1+0+1"
+            },
+            {
+              "name": "Brufen",
+              "strength": "400mg",
+              "dosage": "1+1+1",
+              "durationDays": 3
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Bilal Ahmed\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Kashif Mehmood Age: 31y Date: 8/10/26\n\nRx\n\n1. Tab. Calamox 625mg\nT19S 1/12\n\n2. Syp. Xynosine\n2 tsp T19S 1/52\n\n3. Tab. Glucophage 500mg\n1+0+1\n\n4. Tab. Brufen 400mg\n1+1+1 x 3 days\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Calamox",
+                "got": "Calamox"
+              },
+              {
+                "expected": "Xynosine",
+                "got": "Xynosine"
+              },
+              {
+                "expected": "Glucophage",
+                "got": "Glucophage"
+              },
+              {
+                "expected": "Brufen",
+                "got": "Brufen"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-007.jpg",
+          "ok": true,
+          "latencyMs": 2293,
+          "lines": [
+            {
+              "name": "Augmentin",
+              "strength": "625mg",
+              "dosage": "TDS",
+              "durationDays": 5
+            },
+            {
+              "name": "Sunny D",
+              "dosage": "1+1+1"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Nadia Rehman\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Kashif Mehmood\nDate: 77/8/26\n\nRx\n\n1. Tab. Augmentin 625mg\nTDS x 5 days\n\n2. Cap. Sunny D 2000001U\n1+1+1\n\nSignature",
+          "score": {
+            "expected": 2,
+            "extracted": 2,
+            "matched": 2,
+            "strengthTotal": 2,
+            "strengthCorrect": 1,
+            "dosageTotal": 2,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Augmentin",
+                "got": "Augmentin"
+              },
+              {
+                "expected": "Sunny D",
+                "got": "Sunny D"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-008.jpg",
+          "ok": true,
+          "latencyMs": 2483,
+          "lines": [
+            {
+              "name": "Xynosine",
+              "dosage": "2 tsp TDS",
+              "durationDays": 30
+            },
+            {
+              "name": "Calamox",
+              "strength": "625mg",
+              "dosage": "1+1+1",
+              "durationDays": 14
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Nadia Rehman\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Sana Bibi  Age: 23y  Date: 2/3/26\n\nRx\n\n1. Syp. Xynosine\n   2 tsp TDS 1/12\n\n2. Tab. Calamox 625mg\n   1+1+1 2/52\n\nSignature",
+          "score": {
+            "expected": 2,
+            "extracted": 2,
+            "matched": 2,
+            "strengthTotal": 1,
+            "strengthCorrect": 1,
+            "dosageTotal": 2,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Xynosine",
+                "got": "Xynosine"
+              },
+              {
+                "expected": "Calamox",
+                "got": "Calamox"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-009.jpg",
+          "ok": true,
+          "latencyMs": 2447,
+          "lines": [
+            {
+              "name": "Thyroxin",
+              "strength": "50mcg",
+              "dosage": "1+0+1",
+              "durationDays": 5
+            },
+            {
+              "name": "Brufen",
+              "strength": "400mg",
+              "dosage": "HS",
+              "durationDays": 5
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Hamza Qureshi\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nFamily Health Centre, G-9, Islamabad · Ph: 042-0000000\n\nName: Kashif Mehmood Age: 464 Date: 6/5/26\n\nRx\n\n1. Tab. Thyroxin 50mcg\n1+0+1 x 5 days\n\n2. Tab. Brufen 400mg\nHS x 5 days\n\nSignature",
+          "score": {
+            "expected": 2,
+            "extracted": 2,
+            "matched": 2,
+            "strengthTotal": 2,
+            "strengthCorrect": 2,
+            "dosageTotal": 2,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Thyroxin",
+                "got": "Thyroxin"
+              },
+              {
+                "expected": "Brufen",
+                "got": "Brufen"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-010.jpg",
+          "ok": true,
+          "latencyMs": 3099,
+          "lines": [
+            {
+              "name": "Loprin",
+              "strength": "75mg",
+              "dosage": "1+0+0"
+            },
+            {
+              "name": "Concor",
+              "strength": "5mg",
+              "dosage": "1-0-1",
+              "durationDays": 10
+            },
+            {
+              "name": "Brufen",
+              "strength": "400mg",
+              "dosage": "1+1+1"
+            },
+            {
+              "name": "RiseK",
+              "strength": "20mg",
+              "dosage": "1+0+0",
+              "durationDays": 5
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Ayesha Kamran\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nRehman Medical Clinic, Satellite Town, Rawalpindi · Ph: 042-0000000\n\nName: Kashif Mehmood\nAge: 46\nRx\n\n1. Tab. Loprin 75mg\n1+0+0 2152\n\n2. Tab. Concor 5mg\n1-0-1 x 10 days\n\n3. Tab. Brufen 400mg\n1+1+1 1152\n\n4. Cap. RiseK 20mg\n1+0+0 x 5 days\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 4,
+            "strengthCorrect": 4,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Loprin",
+                "got": "Loprin"
+              },
+              {
+                "expected": "Concor",
+                "got": "Concor"
+              },
+              {
+                "expected": "Brufen",
+                "got": "Brufen"
+              },
+              {
+                "expected": "Risek",
+                "got": "RiseK"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-011.jpg",
+          "ok": true,
+          "latencyMs": 3092,
+          "lines": [
+            {
+              "name": "Panadol",
+              "strength": "500mg",
+              "dosage": "1+0+0",
+              "durationDays": 30
+            },
+            {
+              "name": "Motilium",
+              "strength": "10mg",
+              "dosage": "1-0-1",
+              "durationDays": 5
+            },
+            {
+              "name": "Flagyl",
+              "strength": "400mg",
+              "durationDays": 7
+            },
+            {
+              "name": "Ventolin"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Ayesha Kamran\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Rabia Noor  Age: 79 Date: 27/8/26\n\nRx\n\n1. Fab. Panadol 500mg\n1+0+0 1/12\n\n2. Fab. Motilium 10mg\n1-0-1 x 5 days\n\n3. Fab. Flagyl 400mg\nBQ 1/52\n\n4. Inh. Ventolin\nQQ\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 4,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Panadol",
+                "got": "Panadol"
+              },
+              {
+                "expected": "Motilium",
+                "got": "Motilium"
+              },
+              {
+                "expected": "Flagyl",
+                "got": "Flagyl"
+              },
+              {
+                "expected": "Ventolin",
+                "got": "Ventolin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-012.jpg",
+          "ok": true,
+          "latencyMs": 2625,
+          "lines": [
+            {
+              "name": "Xynosine",
+              "dosage": "1 tsp BID",
+              "durationDays": 14
+            },
+            {
+              "name": "Surbex Z",
+              "dosage": "0+0+1",
+              "durationDays": 10
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Bilal Ahmed\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nRehman Medical Clinic, Satellite Town, Rawalpindi · Ph: 042-0000000\n\nName: Hina Khan Age: 37y Date: 16/1/26\n\nRx\n\n1. Syp. Xynosine\n1 tsp BID 2/52\n\n2. Tab. Surbex Z\n0+0+1 x 10 days\n\nSignature",
+          "score": {
+            "expected": 2,
+            "extracted": 2,
+            "matched": 2,
+            "strengthTotal": 0,
+            "strengthCorrect": 0,
+            "dosageTotal": 2,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Xynosine",
+                "got": "Xynosine"
+              },
+              {
+                "expected": "Surbex Z",
+                "got": "Surbex Z"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-013.jpg",
+          "ok": true,
+          "latencyMs": 3098,
+          "lines": [
+            {
+              "name": "Norvasc",
+              "strength": "5mg",
+              "dosage": "BD"
+            },
+            {
+              "name": "Lipiget",
+              "strength": "10mg",
+              "dosage": "0+0+1",
+              "durationDays": 7
+            },
+            {
+              "name": "Calamox",
+              "strength": "625mg",
+              "dosage": "OD",
+              "durationDays": 5
+            },
+            {
+              "name": "Cobolmin",
+              "dosage": "2 puffs BD",
+              "durationDays": 3
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Ayesha Kamran\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Kashif Mehmood\nDate: 39/7/26\n\nRx\n\n1. Tab. Norvasc 5mg\nBD\n\n2. Tab. Lipiget 10mg\n0+0+1 1/52\n\n3. Tab. Calamox 625mg\nOD x 5 days\n\n4. Inj. Cobolmin\n2 puffs BD x 3 days\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Norvasc",
+                "got": "Norvasc"
+              },
+              {
+                "expected": "Lipiget",
+                "got": "Lipiget"
+              },
+              {
+                "expected": "Calamox",
+                "got": "Calamox"
+              },
+              {
+                "expected": "Cobolmin",
+                "got": "Cobolmin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-014.jpg",
+          "ok": true,
+          "latencyMs": 3258,
+          "lines": [
+            {
+              "name": "Getryl",
+              "strength": "2mg",
+              "dosage": "TDS",
+              "durationDays": 3
+            },
+            {
+              "name": "Concor",
+              "strength": "5mg",
+              "dosage": "1+0+0",
+              "durationDays": 5
+            },
+            {
+              "name": "Norvasc",
+              "strength": "5mg",
+              "dosage": "1+0+0",
+              "durationDays": 30
+            },
+            {
+              "name": "Neodipar",
+              "strength": "500mg",
+              "dosage": "TDS",
+              "durationDays": 7
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Ayesha Kamran\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Hina Khan Age: 46y Date: 25/8/26\n\nRx\n\n1. Tab. Getryl 2mg\nTDS x 3 days\n\n2. Tab. Concor 5mg\n1+0+0 x 5 days\n\n3. Tab. Norvasc 5mg\n1+0+0 1/12\n\n4. Tab. Neodipar 500mg\nTDS 1/52\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 4,
+            "strengthCorrect": 4,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Getryl",
+                "got": "Getryl"
+              },
+              {
+                "expected": "Concor",
+                "got": "Concor"
+              },
+              {
+                "expected": "Norvasc",
+                "got": "Norvasc"
+              },
+              {
+                "expected": "Neodipar",
+                "got": "Neodipar"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-015.jpg",
+          "ok": true,
+          "latencyMs": 2849,
+          "lines": [
+            {
+              "name": "Norvasc",
+              "strength": "5mg",
+              "dosage": "1+0+1",
+              "durationDays": 5
+            },
+            {
+              "name": "Flagyl",
+              "strength": "400mg",
+              "dosage": "BD",
+              "durationDays": 7
+            },
+            {
+              "name": "Cobolmin",
+              "dosage": "SOS",
+              "durationDays": 5
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Usman Tariq\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Sana Bibi  Age: 784  Date: 23/11/26\n\nRx\n\n1. Tab. Norvasc smg\n1+0+1 x 5 days\n\n2. Tab. Flagyl 400mg\nBD 1/52\n\n3. Inj. Cobolmin\nSOS x 5 days\n\nSignature",
+          "score": {
+            "expected": 3,
+            "extracted": 3,
+            "matched": 3,
+            "strengthTotal": 2,
+            "strengthCorrect": 2,
+            "dosageTotal": 3,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Norvasc",
+                "got": "Norvasc"
+              },
+              {
+                "expected": "Flagyl",
+                "got": "Flagyl"
+              },
+              {
+                "expected": "Cobolmin",
+                "got": "Cobolmin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-016.jpg",
+          "ok": true,
+          "latencyMs": 3048,
+          "lines": [
+            {
+              "name": "Getryl",
+              "strength": "2mg",
+              "dosage": "BD",
+              "durationDays": 10
+            },
+            {
+              "name": "Panadol",
+              "strength": "500mg",
+              "dosage": "BD"
+            },
+            {
+              "name": "Nexum",
+              "strength": "40mg",
+              "dosage": "BD",
+              "durationDays": 5
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Hamza Qureshi\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nRehman Medical Clinic, Satellite Town, Rawalpindi · Ph: 042-0000000\n\nName: Maryam Iqbal  Age: 23/7/26\n\nRx\n\n1. Tab. Getryl 2mg\nBD x 10 days\n\n2. Tab. Panadol 500mg\nBD\n\n3. Cap. Nexum 40mg\nBD x 5 days\n\nSignature",
+          "score": {
+            "expected": 3,
+            "extracted": 3,
+            "matched": 3,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 3,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Getryl",
+                "got": "Getryl"
+              },
+              {
+                "expected": "Panadol",
+                "got": "Panadol"
+              },
+              {
+                "expected": "Nexum",
+                "got": "Nexum"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-017.jpg",
+          "ok": true,
+          "latencyMs": 2685,
+          "lines": [
+            {
+              "name": "Norvasc",
+              "strength": "5mg",
+              "dosage": "1+1+1",
+              "durationDays": 14
+            },
+            {
+              "name": "Thyroxin",
+              "strength": "50mcg",
+              "dosage": "1+0+0",
+              "durationDays": 30
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Ayesha Kamran\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nFamily Health Centre, G-9, Islamabad · Ph: 042-0000000\n\nName: Zubair Ahmad Date: 17/8/20\n\nRx\n\n1. Fab. Norvasc 5mg\n1+1+1 2/52\n\n2. Fab. Thyroxin 50mcg\n1+0+0 1/12\n\nSignature",
+          "score": {
+            "expected": 2,
+            "extracted": 2,
+            "matched": 2,
+            "strengthTotal": 2,
+            "strengthCorrect": 2,
+            "dosageTotal": 2,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Norvasc",
+                "got": "Norvasc"
+              },
+              {
+                "expected": "Thyroxin",
+                "got": "Thyroxin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-018.jpg",
+          "ok": true,
+          "latencyMs": 3163,
+          "lines": [
+            {
+              "name": "Loprun",
+              "strength": "75mg",
+              "dosage": "1 tab at night"
+            },
+            {
+              "name": "Thyroxin",
+              "strength": "50mcg",
+              "dosage": "1+1+1",
+              "durationDays": 30
+            },
+            {
+              "name": "Rusek",
+              "strength": "20mg"
+            },
+            {
+              "name": "Panadol",
+              "strength": "500mg"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Nadia Rehman\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nFamily Health Centre, G-9, Islamabad · Ph: 042-0000000\n\nName: Rabia Noor Age: 79y Date: 2/5/26\n\nRx\n\n1. Tab. Loprun 75mg\n1 tab at night\n\n2. Tab. Thyroxin 50mcg\n1+1+1 1/12\n\n3. Cap. Rusek 20mg\n019\n\n4. Tab. Panadol 500mg\nB19\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 4,
+            "strengthCorrect": 4,
+            "dosageTotal": 4,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Loprin",
+                "got": "Loprun"
+              },
+              {
+                "expected": "Thyroxin",
+                "got": "Thyroxin"
+              },
+              {
+                "expected": "Risek",
+                "got": "Rusek"
+              },
+              {
+                "expected": "Panadol",
+                "got": "Panadol"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-019.jpg",
+          "ok": true,
+          "latencyMs": 3418,
+          "lines": [
+            {
+              "name": "Concor",
+              "strength": "5mg",
+              "dosage": "1+1+1"
+            },
+            {
+              "name": "Klaricid",
+              "strength": "500mg",
+              "dosage": "BD",
+              "durationDays": 10
+            },
+            {
+              "name": "Flagyl",
+              "strength": "400mg",
+              "dosage": "0+0+1"
+            },
+            {
+              "name": "Gravinate",
+              "strength": "50mg",
+              "dosage": "BD"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Usman Tariq\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Maryam Iqbal Age: 29 gte: 14/8/26\n\nRx\n\n1. Tab. Concor Smg\n1+1+1\n\n2. Tab. Klaricid 500mg\nBD x 10 days\n\n3. Tab. Flagyl 400mg\n0+0+1 2/S2\n\n4. Tab. Gravinate 50mg\nBD 1/S2\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 4,
+            "strengthCorrect": 4,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Concor",
+                "got": "Concor"
+              },
+              {
+                "expected": "Klaricid",
+                "got": "Klaricid"
+              },
+              {
+                "expected": "Flagyl",
+                "got": "Flagyl"
+              },
+              {
+                "expected": "Gravinate",
+                "got": "Gravinate"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-020.jpg",
+          "ok": true,
+          "latencyMs": 3565,
+          "lines": [
+            {
+              "name": "Getryl",
+              "strength": "2mg",
+              "dosage": "OD",
+              "durationDays": 10
+            },
+            {
+              "name": "Xynosine",
+              "dosage": "1 tsp BD",
+              "durationDays": 3
+            },
+            {
+              "name": "Panadol",
+              "strength": "500mg",
+              "dosage": "1-0-1",
+              "durationDays": 5
+            },
+            {
+              "name": "Coprin",
+              "strength": "75mg",
+              "dosage": "BD",
+              "durationDays": 30
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Usman Tariq\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Imran Ali  Age: 20y  Date: 9/1/26\n\nRx\n\n1. Tab. Getryl 2mg\n   OD x 10 days\n\n2. Syp. Xynosine\n   1 tsp BD x 3 days\n\n3. Tab. Panadol 500mg\n   1-0-1 x 5 days\n\n4. Tab. Coprin 75mg\n   BD 1/12\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Getryl",
+                "got": "Getryl"
+              },
+              {
+                "expected": "Xynosine",
+                "got": "Xynosine"
+              },
+              {
+                "expected": "Panadol",
+                "got": "Panadol"
+              },
+              {
+                "expected": "Loprin",
+                "got": "Coprin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-021.jpg",
+          "ok": true,
+          "latencyMs": 2932,
+          "lines": [
+            {
+              "name": "Cobolmin"
+            },
+            {
+              "name": "Nexum",
+              "strength": "40mg",
+              "durationDays": 5
+            },
+            {
+              "name": "Getryl zmg",
+              "dosage": "1+0+0",
+              "durationDays": 3
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Hamza Qureshi\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nNoor Clinic, Peoples Colony, Faisalabad · Ph: 042-0000000\n\nName: Rabia Noor Age: 364 Date: 6/2/26\n\nRx\n\n1. Inj. Cobolmin\n   ⚬ 1/52\n\n2. Cap. Nexum 40mg\n   ⚬ x 5 days\n\n3. Tab. Getryl zmg\n   1+0+0 x 3 days\n\nSignature",
+          "score": {
+            "expected": 3,
+            "extracted": 3,
+            "matched": 3,
+            "strengthTotal": 2,
+            "strengthCorrect": 1,
+            "dosageTotal": 3,
+            "dosageCorrect": 1,
+            "pairs": [
+              {
+                "expected": "Cobolmin",
+                "got": "Cobolmin"
+              },
+              {
+                "expected": "Nexum",
+                "got": "Nexum"
+              },
+              {
+                "expected": "Getryl",
+                "got": "Getryl zmg"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-022.jpg",
+          "ok": true,
+          "latencyMs": 2781,
+          "lines": [
+            {
+              "name": "Sunny D",
+              "dosage": "1 tab at night"
+            },
+            {
+              "name": "Concor",
+              "strength": "5mg",
+              "dosage": "1+1+1",
+              "durationDays": 5
+            },
+            {
+              "name": "Cobolmin",
+              "dosage": "2 puffs BD",
+              "durationDays": 3
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Nadia Rehman\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Rabia Noor Age: 6/11/26\n\nRx\n\n1. Cap. Sunny D 2000001V\n1 tab at night\n\n2. Tab. Concor 5mg\n1+1+1 x 5 days\n\n3. Inj. Cobolmin\n2 puffs BD x 3 days\n\nSignature",
+          "score": {
+            "expected": 3,
+            "extracted": 3,
+            "matched": 3,
+            "strengthTotal": 2,
+            "strengthCorrect": 1,
+            "dosageTotal": 3,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Sunny D",
+                "got": "Sunny D"
+              },
+              {
+                "expected": "Concor",
+                "got": "Concor"
+              },
+              {
+                "expected": "Cobolmin",
+                "got": "Cobolmin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-023.jpg",
+          "ok": true,
+          "latencyMs": 3251,
+          "lines": [
+            {
+              "name": "Hydryllin",
+              "durationDays": 3
+            },
+            {
+              "name": "Hetryl",
+              "strength": "2mg",
+              "dosage": "BD",
+              "durationDays": 10
+            },
+            {
+              "name": "Arinac",
+              "dosage": "1+1+1"
+            },
+            {
+              "name": "Thyroxin",
+              "strength": "50mcg",
+              "dosage": "1-0-1",
+              "durationDays": 3
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Ayesha Kamran\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nFamily Health Centre, G-9, Islamabad · Ph: 042-0000000\n\nName: Amran Ali Date: 9/8/26\n\nRx\n\n1. Lyp. Hydryllin\n2 top JD L x 3 days\n\n2. Fab. Hetryl 2mg\nBD x 10 days\n\n3. Fab. Arinac\n1+1+1\n\n4. Fab. Thyroxin 50mcg\n1-0-1 x 3 days\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 2,
+            "strengthCorrect": 2,
+            "dosageTotal": 4,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Hydryllin",
+                "got": "Hydryllin"
+              },
+              {
+                "expected": "Getryl",
+                "got": "Hetryl"
+              },
+              {
+                "expected": "Arinac",
+                "got": "Arinac"
+              },
+              {
+                "expected": "Thyroxin",
+                "got": "Thyroxin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-024.jpg",
+          "ok": true,
+          "latencyMs": 3115,
+          "lines": [
+            {
+              "name": "Matilum",
+              "strength": "10mg",
+              "dosage": "TDS",
+              "durationDays": 14
+            },
+            {
+              "name": "Brufen",
+              "strength": "400mg",
+              "dosage": "BID",
+              "durationDays": 3
+            },
+            {
+              "name": "Panadol",
+              "strength": "500mg",
+              "dosage": "0+0+1",
+              "durationDays": 5
+            },
+            {
+              "name": "Arunac",
+              "dosage": "0+0+1"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Usman Tariq\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Zubair Ahmad Age: 44y Date: 2/3/26\n\nRx\n\n1. Tab. Matilum 10mg\nTDS 2/52\n\n2. Tab. Brufen 400mg\nBID x 3 days\n\n3. Tab. Panadol 500mg\n0+0+1 x 5 days\n\n4. Tab. Arunac\n0+0+1\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 3,
+            "strengthTotal": 2,
+            "strengthCorrect": 2,
+            "dosageTotal": 3,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Motilium",
+                "got": null
+              },
+              {
+                "expected": "Brufen",
+                "got": "Brufen"
+              },
+              {
+                "expected": "Panadol",
+                "got": "Panadol"
+              },
+              {
+                "expected": "Arinac",
+                "got": "Arunac"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-025.jpg",
+          "ok": true,
+          "latencyMs": 3367,
+          "lines": [
+            {
+              "name": "Brufen",
+              "strength": "400mg",
+              "dosage": "1-0-1",
+              "durationDays": 5
+            },
+            {
+              "name": "Klaricid",
+              "strength": "500mg",
+              "dosage": "HS",
+              "durationDays": 7
+            },
+            {
+              "name": "Nexum",
+              "strength": "40mg",
+              "dosage": "1+1+1",
+              "durationDays": 14
+            },
+            {
+              "name": "Hydryllin",
+              "dosage": "1 tsp BD",
+              "durationDays": 10
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Usman Tariq\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nRehman Medical Clinic, Satellite Town, Rawalpindi · Ph: 042-0000000\n\nName: Zubair Ahmad Age: 70 Date: 17/5/26\n\nRx\n\n1. Tab. Brufen 400mg\n1-0-1 x 5 days\n\n2. Tab. Klaricid 500mg\nHS 1/52\n\n3. Cap. Nexum 40mg\n1+1+1 2/52\n\n4. Syp. Hydryllin\n1 tsp BD x 10 days\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Brufen",
+                "got": "Brufen"
+              },
+              {
+                "expected": "Klaricid",
+                "got": "Klaricid"
+              },
+              {
+                "expected": "Nexum",
+                "got": "Nexum"
+              },
+              {
+                "expected": "Hydryllin",
+                "got": "Hydryllin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-026.jpg",
+          "ok": true,
+          "latencyMs": 2549,
+          "lines": [
+            {
+              "name": "Amlopin",
+              "strength": "5mg",
+              "dosage": "0+0+1",
+              "durationDays": 14
+            },
+            {
+              "name": "Ponstan",
+              "strength": "250mg",
+              "dosage": "1+0+1",
+              "durationDays": 10
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Nadia Rehman\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nFamily Health Centre, G-9, Islamabad · Ph: 042-0000000\n\nName: Zubair Ahmad  Age: 57y  Date: 19/3/26\n\nRx\n\n1. Tab. Amlopin 5mg\n0+0+1 2/52\n\n2. Tab. Ponstan 250mg\n1+0+1 x 10 days\n\nSignature",
+          "score": {
+            "expected": 2,
+            "extracted": 2,
+            "matched": 2,
+            "strengthTotal": 2,
+            "strengthCorrect": 2,
+            "dosageTotal": 2,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Amlopin",
+                "got": "Amlopin"
+              },
+              {
+                "expected": "Ponstan",
+                "got": "Ponstan"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-027.jpg",
+          "ok": true,
+          "latencyMs": 3226,
+          "lines": [
+            {
+              "name": "Surbex Z",
+              "dosage": "1 tab at night",
+              "durationDays": 10
+            },
+            {
+              "name": "Hydryllin",
+              "dosage": "1 tsp BD",
+              "durationDays": 14
+            },
+            {
+              "name": "Gravinate",
+              "strength": "50mg",
+              "dosage": "1+1+1",
+              "durationDays": 3
+            },
+            {
+              "name": "Risek",
+              "strength": "20mg",
+              "dosage": "BD"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Bilal Ahmed\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nFamily Health Centre, G-9, Islamabad · Ph: 042-0000000\n\nName: Kashif Mehmood  Age: 771  Date: 23/6/26\n\nRx\n\n1. Tab. Surbex Z\n   1 tab at night x 10 days\n\n2. Syp. Hydryllin\n   1 tsp BD 2/52\n\n3. Tab. Gravinate somg\n   1+1+1 x 3 days\n\n4. Cap. Risek zomg\n   BD\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 2,
+            "strengthCorrect": 2,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Surbex Z",
+                "got": "Surbex Z"
+              },
+              {
+                "expected": "Hydryllin",
+                "got": "Hydryllin"
+              },
+              {
+                "expected": "Gravinate",
+                "got": "Gravinate"
+              },
+              {
+                "expected": "Risek",
+                "got": "Risek"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-028.jpg",
+          "ok": true,
+          "latencyMs": 2832,
+          "lines": [
+            {
+              "name": "Calamox",
+              "strength": "625mg",
+              "dosage": "0+0+1"
+            },
+            {
+              "name": "Flagyl",
+              "strength": "400mg",
+              "dosage": "1 tab at night",
+              "durationDays": 10
+            },
+            {
+              "name": "Surbex Z",
+              "dosage": "HS",
+              "durationDays": 10
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Ayesha Kamran\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nRehman Medical Clinic, Satellite Town, Rawalpindi · Ph: 042-0000000\n\nName: Sana Bibi Age: 45 Date: 116126\n\nRx\n\n1. Tab. Calamox 625mg\n0+0+1 1112\n\n2. Tab. Flagyl 400mg\n1 tab at night x 10 days\n\n3. Tab. Surbex Z\nHS x 10 days\n\nSignature",
+          "score": {
+            "expected": 3,
+            "extracted": 3,
+            "matched": 3,
+            "strengthTotal": 2,
+            "strengthCorrect": 2,
+            "dosageTotal": 3,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Calamox",
+                "got": "Calamox"
+              },
+              {
+                "expected": "Flagyl",
+                "got": "Flagyl"
+              },
+              {
+                "expected": "Surbex Z",
+                "got": "Surbex Z"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-029.jpg",
+          "ok": true,
+          "latencyMs": 2820,
+          "lines": [
+            {
+              "name": "Hetryl",
+              "strength": "2mg",
+              "dosage": "1+1+1",
+              "durationDays": 14
+            },
+            {
+              "name": "Amlopin",
+              "strength": "5mg",
+              "durationDays": 10
+            },
+            {
+              "name": "Motilium",
+              "strength": "10mg",
+              "dosage": "0+0+1",
+              "durationDays": 14
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Usman Tariq\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Amran Ali Age: 10/12/26\n\nRx\n\n1. Fab. Hetryl 2mg\n1+1+1 2/52\n\n2. Fab. Amlopin 5mg\nQD x 10 days\n\n3. Fab. Motilium 10mg\n0+0+1 2/52\n\nSignature",
+          "score": {
+            "expected": 3,
+            "extracted": 3,
+            "matched": 3,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 3,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Getryl",
+                "got": "Hetryl"
+              },
+              {
+                "expected": "Amlopin",
+                "got": "Amlopin"
+              },
+              {
+                "expected": "Motilium",
+                "got": "Motilium"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-030.jpg",
+          "ok": true,
+          "latencyMs": 3435,
+          "lines": [
+            {
+              "name": "Sparnate",
+              "strength": "50mg",
+              "dosage": "1+0+1",
+              "durationDays": 30
+            },
+            {
+              "name": "Neodipar",
+              "strength": "500mg",
+              "dosage": "1+0+0",
+              "durationDays": 7
+            },
+            {
+              "name": "Motilum",
+              "strength": "10mg",
+              "dosage": "1 tab at night",
+              "durationDays": 30
+            },
+            {
+              "name": "Loprin",
+              "strength": "75mg"
+            },
+            {
+              "name": "IHS",
+              "durationDays": 3
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Hamza Qureshi\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Maryam Iqbal Age: 47y Date: 28/7/26\n\nRx\n\n1. Tab. Sparnate 50mg\n1+0+1 1/12\n\n2. Tab. Neodipar 500mg\n1+0+0 1/52\n\n3. Tab. Motilum 10mg\n1 tab at night 1/12\n\n4. Tab. Loprin 75mg\nIHS x 3 days\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 5,
+            "matched": 3,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 3,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Gravinate",
+                "got": null
+              },
+              {
+                "expected": "Neodipar",
+                "got": "Neodipar"
+              },
+              {
+                "expected": "Motilium",
+                "got": "Motilum"
+              },
+              {
+                "expected": "Loprin",
+                "got": "Loprin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-031.jpg",
+          "ok": true,
+          "latencyMs": 3234,
+          "lines": [
+            {
+              "name": "Concor",
+              "strength": "5mg",
+              "dosage": "OD",
+              "durationDays": 30
+            },
+            {
+              "name": "Xynosine",
+              "dosage": "2 tsp TDS"
+            },
+            {
+              "name": "Glucophage",
+              "strength": "500mg",
+              "dosage": "0+0+1",
+              "durationDays": 30
+            },
+            {
+              "name": "Lipiget",
+              "strength": "10mg",
+              "dosage": "BD",
+              "durationDays": 14
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Bilal Ahmed\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi · Ph: 042-0000000\n\nName: Sana Bibi Age: 69y Date: 7/8/26\n\nRx\n\n1. Tab. Concor Smg\nOD 1/12\n\n2. Syp. Xynosine\n2 tsp TDS\n\n3. Tab. Glucophage 500mg\n0+0+1 1/12\n\n4. Tab. Lipiget 10mg\nBD 2/52\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Concor",
+                "got": "Concor"
+              },
+              {
+                "expected": "Xynosine",
+                "got": "Xynosine"
+              },
+              {
+                "expected": "Glucophage",
+                "got": "Glucophage"
+              },
+              {
+                "expected": "Lipiget",
+                "got": "Lipiget"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-032.jpg",
+          "ok": true,
+          "latencyMs": 3345,
+          "lines": [
+            {
+              "name": "Nexum",
+              "strength": "40mg",
+              "dosage": "1+0+0",
+              "durationDays": 30
+            },
+            {
+              "name": "Motilium",
+              "strength": "10mg",
+              "dosage": "1+1+1",
+              "durationDays": 3
+            },
+            {
+              "name": "Xynosine",
+              "dosage": "2 tsp TDS",
+              "durationDays": 3
+            },
+            {
+              "name": "Risek",
+              "strength": "20mg",
+              "dosage": "HS",
+              "durationDays": 7
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Usman Tariq\nMBBS, FCPS (Medicine) • PMDC Reg. 12345-P\nCity Care Clinic, Saddar, Karachi • Ph: 042-0000000\n\nName: Imran Ali  Age: 57y  Date: 20/2/26\n\nRx\n\n1. Cap. Nexum 40mg\n1+0+0 1/12\n\n2. Tab. Motilium 10mg\n1+1+1 x 3 days\n\n3. Syp. Xynosine\n2 tsp TDS x 3 days\n\n4. Cap. Risek 20mg\nHS 1/52\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 3,
+            "strengthCorrect": 3,
+            "dosageTotal": 4,
+            "dosageCorrect": 4,
+            "pairs": [
+              {
+                "expected": "Nexum",
+                "got": "Nexum"
+              },
+              {
+                "expected": "Motilium",
+                "got": "Motilium"
+              },
+              {
+                "expected": "Xynosine",
+                "got": "Xynosine"
+              },
+              {
+                "expected": "Risek",
+                "got": "Risek"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-033.jpg",
+          "ok": true,
+          "latencyMs": 2846,
+          "lines": [
+            {
+              "name": "Cobolmin",
+              "dosage": "SOS",
+              "durationDays": 14
+            },
+            {
+              "name": "Surbex Z",
+              "dosage": "BD",
+              "durationDays": 14
+            },
+            {
+              "name": "Flagyl",
+              "strength": "400mg",
+              "dosage": "1-0-1",
+              "durationDays": 14
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Usman Tariq\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Zubair Ahmad Age: 584 Date: 4/11/26\n\nRx\n\n1. Inj. Cobolmin\nSOS 2/52\n\n2. Tab. Surbex Z\nBD 2/52\n\n3. Tab. Flagyl 400mg\n1-0-1 2/52\n\nSignature",
+          "score": {
+            "expected": 3,
+            "extracted": 3,
+            "matched": 3,
+            "strengthTotal": 1,
+            "strengthCorrect": 1,
+            "dosageTotal": 3,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Cobolmin",
+                "got": "Cobolmin"
+              },
+              {
+                "expected": "Surbex Z",
+                "got": "Surbex Z"
+              },
+              {
+                "expected": "Flagyl",
+                "got": "Flagyl"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-034.jpg",
+          "ok": true,
+          "latencyMs": 2570,
+          "lines": [
+            {
+              "name": "Calamox",
+              "strength": "625mg",
+              "dosage": "1+1+1",
+              "durationDays": 10
+            },
+            {
+              "name": "Cobolmin",
+              "dosage": "2 puffs BD"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Usman Tariq\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Maryam Iqbal\nRx\n\n1. Tab. Calamox 625mg\n1+1+1 x 10 days\n\n2. Inj. Cobolmin\n2 puffs BD 2152\n\nSignature",
+          "score": {
+            "expected": 2,
+            "extracted": 2,
+            "matched": 2,
+            "strengthTotal": 1,
+            "strengthCorrect": 1,
+            "dosageTotal": 2,
+            "dosageCorrect": 2,
+            "pairs": [
+              {
+                "expected": "Calamox",
+                "got": "Calamox"
+              },
+              {
+                "expected": "Cobolmin",
+                "got": "Cobolmin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-035.jpg",
+          "ok": true,
+          "latencyMs": 2336,
+          "lines": [
+            {
+              "name": "Ventolin"
+            },
+            {
+              "name": "Amlopin",
+              "strength": "5mg",
+              "dosage": "1 tab at night",
+              "durationDays": 7
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Nadia Rehman\nMBBS, FCPS (Medicine) · PMDC Reg. 12345-P\nAl-Shifa Clinic, Gulberg, Lahore · Ph: 042-0000000\n\nName: Maryam Iqbal\nDate: 11/11/26\n\nRx\n\n1. Inh. Ventolin\n1/52\n\n2. Tab. Amlopin 5mg\n1 tab at night 1/52\n\nSignature",
+          "score": {
+            "expected": 2,
+            "extracted": 2,
+            "matched": 2,
+            "strengthTotal": 1,
+            "strengthCorrect": 1,
+            "dosageTotal": 2,
+            "dosageCorrect": 1,
+            "pairs": [
+              {
+                "expected": "Ventolin",
+                "got": "Ventolin"
+              },
+              {
+                "expected": "Amlopin",
+                "got": "Amlopin"
+              }
+            ]
+          }
+        },
+        {
+          "image": "rx-036.jpg",
+          "ok": true,
+          "latencyMs": 3571,
+          "lines": [
+            {
+              "name": "Neodipar",
+              "strength": "500mg",
+              "dosage": "HS",
+              "durationDays": 10
+            },
+            {
+              "name": "Slucophage",
+              "strength": "500mg",
+              "dosage": "HS",
+              "durationDays": 14
+            },
+            {
+              "name": "Nexum",
+              "strength": "40mg",
+              "dosage": "1 tab at night",
+              "durationDays": 10
+            },
+            {
+              "name": "Amlopin",
+              "strength": "5mg",
+              "dosage": "1+0+1"
+            }
+          ],
+          "notes": "OCR transcript (check against the photo): Dr. Hamza Qureshi\nMBBS, FCPS (Medicine) • PMDC Reg. 12345-P\nNoor Clinic, Peoples Colony, Faisalabad • Ph: 042-0000000\n\nName: Ali Raza Age: 38y Date: 19/12/26\n\nRx\n\n1. Tab. Neodipar 500mg\nHS x 10 days\n\n2. Tab. Slucophage 500mg\nHS 2/52\n\n3. Cap. Nexum 40mg\n1 tab at night x 10 days\n\n4. Tab. Amlopin 5mg\n1+0+1\n\nSignature",
+          "score": {
+            "expected": 4,
+            "extracted": 4,
+            "matched": 4,
+            "strengthTotal": 4,
+            "strengthCorrect": 4,
+            "dosageTotal": 4,
+            "dosageCorrect": 3,
+            "pairs": [
+              {
+                "expected": "Neodipar",
+                "got": "Neodipar"
+              },
+              {
+                "expected": "Glucophage",
+                "got": "Slucophage"
+              },
+              {
+                "expected": "Nexum",
+                "got": "Nexum"
+              },
+              {
+                "expected": "Amlopin",
+                "got": "Amlopin"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -276,3 +276,28 @@ describe("transcriptToRxResult", () => {
     expect(r.notes).toBe("No medicine lines recognised in the transcript. OCR transcript (check against the photo): hello");
   });
 });
+
+describe("OCR mix-ups seen in the GLM-OCR CPU bench", () => {
+  it("fixes S/O/l for digits in strengths and misread frequency codes", () => {
+    const text = "Rx\n\n1. Tab. Calamox 62Smg\n1+1+1 x 3 days\n\n2. Tab. Norvasc Smg\nT19S 1/12\n\n3. Cap. Risek 2Omg\n8D\n\n4. Tab. Lipiget l0mg\n0D";
+    expect(parsePrescriptionText(text)).toEqual([
+      expect.objectContaining({ name: "Calamox", strength: "625mg" }),
+      expect.objectContaining({ name: "Norvasc", strength: "5mg", dosage: "TDS", durationDays: 30 }),
+      expect.objectContaining({ name: "Risek", strength: "20mg", dosage: "BD" }),
+      expect.objectContaining({ name: "Lipiget", strength: "10mg", dosage: "OD" }),
+    ]);
+  });
+
+  it("lowercase s/o/z in strengths and misread form prefixes", () => {
+    expect(parsePrescriptionText("1. Fab. Norvasc smg\n0+0+1\n2. Lyp. Hydryllin\n1 tsp BD\n3. Cap. Risek zomg\nBD\n4. Jab. Gravinate somg")).toEqual([
+      expect.objectContaining({ name: "Norvasc", strength: "5mg", dosage: "0+0+1" }),
+      expect.objectContaining({ name: "Hydryllin" }),
+      expect.objectContaining({ name: "Risek", strength: "20mg", dosage: "BD" }),
+      expect.objectContaining({ name: "Gravinate", strength: "50mg" }),
+    ]);
+  });
+
+  it("leaves real words alone", () => {
+    expect(normalizeTranscript("Tab. Sunny D 200000IU\nTips: drink water")).toEqual(["Tab. Sunny D 200000IU", "Tips: drink water"]);
+  });
+});
