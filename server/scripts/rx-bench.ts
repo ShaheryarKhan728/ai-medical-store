@@ -36,8 +36,8 @@ export const ProvidersFile = z.array(ProviderEntry).min(1);
 
 export const LabelLine = z.object({
   name: z.string().min(1),
-  strength: z.string().nullish().transform((v) => v ?? undefined),
-  dosage: z.string().nullish().transform((v) => v ?? undefined),
+  strength: z.preprocess((v) => v ?? undefined, z.string().optional()),
+  dosage: z.preprocess((v) => v ?? undefined, z.string().optional()),
 }).passthrough(); // extra fields (durationDays) are ignored
 export type LabelLine = z.infer<typeof LabelLine>;
 export const LabelsFile = z.record(z.string(), z.array(LabelLine));
