@@ -6,6 +6,6 @@
 - Modules live in `server/src/modules/<name>/`: `index.ts` exports `plugin` (routes under `/api/<name>`),
   `service.ts` exports pure functions taking `ctx: AppContext`. Use other modules' services, not their SQL.
 - Always use `ctx.now()` for time (tests use a fixed clock). Tests: `server/test/*.test.ts` with `makeTestApp()`.
-- Never let AI or the bot sell Rx-only items without a pharmacist approving. Reminder text never names the medicine.
+- Never let AI or the bot sell Rx-only items without a pharmacist approving. Refill reminders name the medicine by default (store setting `reminder_names_medicine`, owner can turn off).
 - Branches: `develop` + `feature/<name>`; never commit to `main`. `npm test` and `npm run typecheck` must pass.
 - API changes: update `docs/API.md`.

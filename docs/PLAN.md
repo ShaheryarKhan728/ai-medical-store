@@ -16,7 +16,7 @@ No existing medical-store code was in this repo, so it is built from scratch.
 | # | Module | Research flow | What it does |
 |---|---|---|---|
 | M0 | Foundation | – | Monorepo, SQLite schema for every module, API server, test harness, seed data (Pakistani medicines, PKR) |
-| M1 | Refill reminders | F2, F3 | Chronic sale capture with dose/day → run-out date; daily 09:00 (Asia/Karachi) due list at −3/−1/+2 days; reminder text in Roman Urdu / Urdu / English, no medicine name; click-to-chat `wa.me` link (zero cost) + "Bheja" / "Wapas aaya" tracking; consent + STOP opt-out |
+| M1 | Refill reminders | F2, F3 | Chronic sale capture with dose/day → run-out date; daily 09:00 (Asia/Karachi) due list at −3/−1/+2 days; reminder text in Roman Urdu / Urdu / English, naming the medicine by default (setting); click-to-chat `wa.me` link (zero cost) + "Bheja" / "Wapas aaya" tracking; consent + STOP opt-out |
 | M2 | Inventory & expiry radar | F5 | Medicines with salt/formula, batch + expiry per purchase, FEFO picking, 90/60/30-day alerts, CSV import, same-salt substitutes, low-stock reorder list |
 | M3 | POS & khata | F2 | Counter bill by tablet/strip/box, FEFO batch deduction, payment by cash / card / JazzCash / Easypaisa / khata, receipt text for WhatsApp, khata ledger + reminder with payment note, auto-enrol chronic lines into refills |
 | M4 | WhatsApp bot + AI Rx | F3 step 4, F4 | Inbound message handling (Cloud API webhook + local simulator), Roman Urdu/Urdu/English intent parsing ("haan", "2 patte", "STOP"), refill "Haan" → draft order, prescription photo → Claude extracts lines → mapped to stock → **pharmacist approval queue** (Rx-only never auto-sold) → priced bill |
@@ -26,7 +26,7 @@ No existing medical-store code was in this repo, so it is built from scratch.
 - Bot bill: one line per item (qty × brand — Rs), a total, then a pickup/delivery choice (interactive buttons on Cloud API, numbered options otherwise); then payment (COD / JazzCash / Easypaisa); then confirmation with a 4-digit delivery OTP.
 - Out of stock: same-salt substitute offered with its price saving. Rx item asked by text: ask for a nuskha photo, then pharmacist review.
 - NLU also handles Urdu number words ("do dabbi", "teen patte") and replies in the language of the customer's latest message.
-- Refill reorders of Rx-only medicines still go to pharmacist review. Reminders leave the medicine name out by default; a store setting can turn names on (DawaDesk names it).
+- Refill reorders of Rx-only medicines still go to pharmacist review. Reminders name the medicine by default, as DawaDesk does (owner decision, 2026-12-29); a store setting can turn names off for privacy.
 - Dashboard home: today's sales, refill revenue, khata outstanding, and a "needs attention today" panel. The refill page lists all monthly patients. POS lines show batch + expiry and a printable receipt. The reorder list includes missed demand.
 
 ### 2b. M6 — Integration with an existing POS ("lite mode")
@@ -75,8 +75,8 @@ distributor ordering over WhatsApp.
 - **Time:** all scheduling in `Asia/Karachi`; dates stored as ISO `YYYY-MM-DD`.
 - **Money:** integer paisa (PKR × 100) in the DB.
 - **Safety rules (from research §6):** AI never dispenses Rx-only items without a pharmacist
-  approving each line; consent and opt-out stored with timestamps; reminder text does not name
-  the medicine; online orders are tied to the one licensed store.
+  approving each line; consent and opt-out stored with timestamps; refill reminders name the
+  medicine only while the store setting is on (default on); online orders are tied to the one licensed store.
 
 ## 4. Branching and parallel work
 
@@ -108,5 +108,5 @@ distributor ordering over WhatsApp.
 4. **Anthropic API key** for prescription reading, and acceptance of 30-day data retention for
    prescription images (Claude Opus 5.6 requirement).
 5. Re-check current Punjab/Sindh/ICT e-pharmacy rules before taking online orders.
-6. Name the medicine in refill reminders (DawaDesk does) or keep names out (privacy default)?
+6. ~~Name the medicine in refill reminders?~~ Decided 2026-12-29: yes, by default (setting can turn it off).
 7. Which POS systems the first stores actually use, and a sample export file (sales, customers, stock) from each, to replace the placeholder presets.

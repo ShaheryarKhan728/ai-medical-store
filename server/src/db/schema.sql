@@ -10,7 +10,9 @@ CREATE TABLE IF NOT EXISTS store (
   address TEXT,
   default_language TEXT NOT NULL DEFAULT 'roman_ur' CHECK (default_language IN ('roman_ur','ur','en')),
   jazzcash_number TEXT,           -- E.164 mobile wallet for khata payments (M3), shown in khata reminders
-  easypaisa_number TEXT           -- E.164 mobile wallet for khata payments (M3)
+  easypaisa_number TEXT,          -- E.164 mobile wallet for khata payments (M3)
+  -- 1 (default, owner's choice) = refill reminders name the medicine, DawaDesk style; 0 = never named
+  reminder_names_medicine INTEGER NOT NULL DEFAULT 1 CHECK (reminder_names_medicine IN (0,1))
 );
 
 CREATE TABLE IF NOT EXISTS staff (
