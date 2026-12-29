@@ -22,6 +22,13 @@ No existing medical-store code was in this repo, so it is built from scratch.
 | M4 | WhatsApp bot + AI Rx | F3 step 4, F4 | Inbound message handling (Cloud API webhook + local simulator), Roman Urdu/Urdu/English intent parsing ("haan", "2 patte", "STOP"), refill "Haan" → draft order, prescription photo → Claude extracts lines → mapped to stock → **pharmacist approval queue** (Rx-only never auto-sold) → priced bill |
 | M5 | Owner dashboard (web) | F6 | React UI: today's refill list with WhatsApp buttons, expiry radar, POS screen, orders/approval queue, khata, reports (refill revenue, return rate, out-of-stock demand, expiring stock value, khata outstanding) |
 
+### 2a. Refinements from DawaDesk's public page (`docs/research/dawadesk-public-pages.md`)
+- Bot bill: one line per item (qty × brand — Rs), a total, then a pickup/delivery choice (interactive buttons on Cloud API, numbered options otherwise); then payment (COD / JazzCash / Easypaisa); then confirmation with a 4-digit delivery OTP.
+- Out of stock: same-salt substitute offered with its price saving. Rx item asked by text: ask for a nuskha photo, then pharmacist review.
+- NLU also handles Urdu number words ("do dabbi", "teen patte") and replies in the language of the customer's latest message.
+- Refill reorders of Rx-only medicines still go to pharmacist review. Reminders leave the medicine name out by default; a store setting can turn names on (DawaDesk names it).
+- Dashboard home: today's sales, refill revenue, khata outstanding, and a "needs attention today" panel. The refill page lists all monthly patients. POS lines show batch + expiry and a printable receipt. The reorder list includes missed demand.
+
 Out of MVP (later): rider app + delivery OTP, FBR fiscal invoices, payment-gateway APIs for
 JazzCash/Easypaisa (MVP records the method and sends a pay note), multi-branch, loyalty points,
 distributor ordering over WhatsApp.
@@ -77,3 +84,4 @@ distributor ordering over WhatsApp.
 4. **Anthropic API key** for prescription reading, and acceptance of 30-day data retention for
    prescription images (Claude Opus 5.6 requirement).
 5. Re-check current Punjab/Sindh/ICT e-pharmacy rules before taking online orders.
+6. Name the medicine in refill reminders (DawaDesk does) or keep names out (privacy default)?
