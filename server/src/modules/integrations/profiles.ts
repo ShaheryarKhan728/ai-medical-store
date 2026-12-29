@@ -1,13 +1,14 @@
 /**
- * Import profiles: for each POS system and each kind of export (sales / customers / stock), the
+ * Import profiles: for each POS system and each kind of data (sales / customers / stock), the
  * header names we accept for each of our fields.
  *
- * !!! The PharNix, KarobarPlus and SellyPOS presets are PLACEHOLDER GUESSES. !!!
- * None of these vendors publishes its export format and we have not yet seen a real export file
- * from any of them (docs/PLAN.md §6, decision 7). The aliases below are what such software
- * typically prints in its CSV/Excel reports. Replace them with the real headers once a store sends
- * a sample export. Until then every preset is reported as `verified: false` by the API, and the
- * owner can override any column with a custom mapping on the source.
+ * The PRIMARY format is our own template (TEMPLATE below, served as template.xlsx / template/{kind}.csv):
+ * pos_system 'generic'. Stores fill it in or paste their POS export into it.
+ *
+ * The PharNix, KarobarPlus and SellyPOS presets are only LABELLED EXAMPLES, and they are
+ * PLACEHOLDER GUESSES: none of these vendors publishes its export format and we have not seen a
+ * real export file from any of them (docs/PLAN.md §6, decision 7). They are reported as
+ * `verified: false` by the API; the owner can override any column with a custom mapping.
  */
 
 export const POS_SYSTEMS = ["pharnix", "karobarplus", "sellypos", "generic", "other"] as const;
@@ -119,21 +120,116 @@ const PRESETS: Record<"pharnix" | "karobarplus" | "sellypos", Record<ImportKind,
   },
 };
 
-/** Every preset is a placeholder until checked against a real export (docs/PLAN.md §6.7). */
+/**
+ * Our template is ours, so it is verified. The named POS presets are examples and placeholders until
+ * checked against a real export (docs/PLAN.md §6.7).
+ */
 export const PRESET_VERIFIED: Record<PosSystem, boolean> = {
-  pharnix: false, karobarplus: false, sellypos: false, generic: false, other: false,
+  generic: true, pharnix: false, karobarplus: false, sellypos: false, other: false,
 };
 
-export function presetInfo(pos: PosSystem): { posSystem: PosSystem; verified: boolean; note: string } {
+export const POS_LABELS: Record<PosSystem, string> = {
+  generic: "AI Medical Store template (recommended)",
+  pharnix: "PharNix export (example, unverified)",
+  karobarplus: "KarobarPlus export (example, unverified)",
+  sellypos: "SellyPOS export (example, unverified)",
+  other: "Other POS (map the columns yourself)",
+};
+
+export function presetInfo(pos: PosSystem): { posSystem: PosSystem; label: string; verified: boolean; note: string } {
   const named = pos === "pharnix" || pos === "karobarplus" || pos === "sellypos";
-  return {
-    posSystem: pos,
-    verified: PRESET_VERIFIED[pos],
-    note: named
-      ? `UNVERIFIED placeholder: the ${pos} column names are guesses until we see a real export. Check the preview and save a custom mapping if columns are missed. Export as CSV (XLSX is not supported).`
-      : "Generic column names (invoice no, date, item name, qty, ...). Check the preview and save a custom mapping if columns are missed. Export as CSV (XLSX is not supported).",
-  };
+  const note = pos === "generic"
+    ? "Our template: download template.xlsx, fill the Sales / Customers / Stock sheets and upload it (Excel .xlsx or CSV)."
+    : named
+      ? `Example preset, UNVERIFIED placeholder: the ${pos} column names are guesses until we see a real export. Check the preview, save a custom mapping if columns are missed, or copy your data into our template.`
+      : "No preset: our template's column names and common English headers are tried. Check the preview and save a custom mapping for the rest.";
+  return { posSystem: pos, label: POS_LABELS[pos], verified: PRESET_VERIFIED[pos], note };
 }
+
+export function listProfiles() {
+  return POS_SYSTEMS.map((p) => ({ ...presetInfo(p), fields: FIELDS, required: REQUIRED }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Our template (the primary import format)
+// ---------------------------------------------------------------------------------------------
+
+export interface TemplateSheet {
+  sheet: string;
+  /** our field → header text (all of these normalise to a generic alias, so they always map) */
+  columns: { field: string; header: string; note?: string; text?: boolean }[];
+  example: string[];
+}
+
+/** Example rows start with EXAMPLE- in their id column and are skipped on import. */
+export const EXAMPLE_PREFIX = "EXAMPLE-";
+
+export const TEMPLATE: Record<ImportKind, TemplateSheet> = {
+  sales: {
+    sheet: "Sales",
+    columns: [
+      { field: "invoice_no", header: "Invoice No", note: "One row per item. Rows with the same invoice no are one bill.", text: true },
+      { field: "date", header: "Date", note: "DD/MM/YYYY, e.g. 05/12/2026", text: true },
+      { field: "customer_phone", header: "Customer Phone", note: "03xx-xxxxxxx; blank for walk-in", text: true },
+      { field: "customer_name", header: "Customer Name" },
+      { field: "item_code", header: "Item Code", note: "Your POS's item code (optional, best for matching)", text: true },
+      { field: "barcode", header: "Barcode", text: true },
+      { field: "item_name", header: "Item Name", note: "Brand name with strength, e.g. Norvasc 5" },
+      { field: "qty", header: "Qty" },
+      { field: "unit", header: "Unit", note: "tablet / strip / box (blank = tablet or unit)" },
+      { field: "unit_price_rs", header: "Unit Price Rs", note: "Price of one Unit (one strip if Unit = strip)" },
+      { field: "line_total_rs", header: "Line Total Rs" },
+      { field: "payment_method", header: "Payment Method", note: "cash / card / jazzcash / easypaisa / udhaar" },
+    ],
+    example: ["EXAMPLE-1001", "05/12/2026", "0300-1234567", "Ahmed Raza", "ITEM-001", "", "Norvasc 5", "3", "strip", "350", "1050", "cash"],
+  },
+  customers: {
+    sheet: "Customers",
+    columns: [
+      { field: "external_id", header: "Customer ID", note: "Your POS's customer code (optional)", text: true },
+      { field: "name", header: "Name" },
+      { field: "phone", header: "Phone", note: "03xx-xxxxxxx", text: true },
+    ],
+    example: ["EXAMPLE-C001", "Ahmed Raza", "0300-1234567"],
+  },
+  stock: {
+    sheet: "Stock",
+    columns: [
+      { field: "item_code", header: "Item Code", text: true },
+      { field: "barcode", header: "Barcode", text: true },
+      { field: "brand_name", header: "Brand Name", note: "e.g. Norvasc 5" },
+      { field: "salt", header: "Salt", note: "Generic / formula, e.g. Amlodipine 5mg" },
+      { field: "batch_no", header: "Batch No", text: true },
+      { field: "expiry_date", header: "Expiry Date", note: "DD/MM/YYYY or MM/YYYY", text: true },
+      { field: "qty_units", header: "Qty Units", note: "Tablets / units in stock now" },
+      { field: "cost_rs", header: "Cost Rs", note: "Cost of one tablet / unit" },
+      { field: "retail_rs", header: "Retail Rs", note: "Sale price of one tablet / unit" },
+    ],
+    example: ["EXAMPLE-ITEM-001", "", "Norvasc 5", "Amlodipine 5mg", "NV2503", "09/2027", "120", "28", "35"],
+  },
+};
+
+export const TEMPLATE_INSTRUCTIONS: string[] = [
+  "AI Medical Store — import template",
+  "",
+  "English",
+  "1. Fill the Sales, Customers and Stock sheets (any of them; leave a sheet empty if you don't need it). Keep the header row.",
+  "2. Delete the grey EXAMPLE row, or leave it: rows starting with EXAMPLE- are skipped.",
+  "3. Dates: DD/MM/YYYY (05/12/2026). Expiry can be MM/YYYY. Phones: 0300-1234567. Amounts in rupees (1,250 or Rs 1,250).",
+  "4. Sales: one row per item; rows with the same Invoice No are one bill. Unit = tablet, strip or box.",
+  "5. Stock: the quantity you have NOW for each batch (a snapshot). Tick 'full stock list' when uploading every item, so sold-out batches go to 0.",
+  "6. Upload the file on the POS link page: you'll see a preview first, then press Import. Uploading the same file again never makes duplicates.",
+  "7. You can also upload a CSV file (one sheet) or your own POS's export; check the preview.",
+  "",
+  "Roman Urdu",
+  "1. Sales, Customers aur Stock sheets bharein (jo zaroori ho; baqi khali chhor dein). Pehli header line na mitayen.",
+  "2. Grey EXAMPLE wali line mita dein ya rehne dein: EXAMPLE- se shuru hone wali lines import nahin hoti.",
+  "3. Tareekh: DD/MM/YYYY (05/12/2026). Expiry MM/YYYY bhi chalegi. Phone: 0300-1234567. Raqam rupay mein (1,250 ya Rs 1,250).",
+  "4. Sales: har dawai ki alag line; aik bill ki saari lines ka Invoice No aik jaisa ho. Unit = tablet, strip ya box.",
+  "5. Stock: har batch ka ABHI ka stock likhein. Agar poori stock list upload kar rahe hain to 'full stock list' tick karein, khatam hone wale batch 0 ho jayein ge.",
+  "6. POS link page par file upload karein: pehle preview aaye ga, phir Import dabayen. Wohi file dobara upload karne se kuch double nahin hota.",
+  "7. CSV file (aik sheet) ya apne POS ki export bhi upload kar sakte hain; preview zaroor dekhein.",
+];
 
 /** Header matching ignores case, spaces and punctuation; '#' reads as 'no' ("Bill #" = "Bill No."). */
 export function normHeader(h: string): string {

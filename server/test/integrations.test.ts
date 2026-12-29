@@ -118,9 +118,10 @@ describe("profiles", () => {
   it("presets are flagged unverified", () => {
     for (const p of ["pharnix", "karobarplus", "sellypos"] as const) {
       expect(presetInfo(p).verified).toBe(false);
-      expect(presetInfo(p).note).toMatch(/UNVERIFIED placeholder/);
-      expect(presetInfo(p).note).toMatch(/export as CSV/i);
+      expect(presetInfo(p).note).toMatch(/Example preset, UNVERIFIED placeholder/);
+      expect(presetInfo(p).label).toMatch(/example, unverified/);
     }
+    expect(presetInfo("generic")).toMatchObject({ verified: true, label: "AI Medical Store template (recommended)" });
   });
 
   it("maps payment labels and units", () => {
@@ -405,7 +406,7 @@ describe("sales import", () => {
     expect((await csv(`/api/integrations/sources/${s.id}/import/sales`, "   ")).statusCode).toBe(400);
     const x = await csv(`/api/integrations/sources/${s.id}/import/sales`, "PK\u0003\u0004binary...");
     expect(x.statusCode).toBe(400);
-    expect(x.json().error).toMatch(/export as CSV/);
+    expect(x.json().error).toMatch(/upload it with POST \/api\/integrations\/sources\/:id\/upload/);
     expect((await csv("/api/integrations/sources/999/import/sales", "a,b\n1,2\n")).statusCode).toBe(404);
     expect((await csv(`/api/integrations/sources/${s.id}/import/orders`, "a\n1\n")).statusCode).toBe(400);
     // JSON {csv} also accepted

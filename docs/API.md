@@ -98,9 +98,16 @@ Conversation flow:
 
 
 ## Integrations (existing POS, "lite mode") — `/integrations` (feature/pos-integration)
-For stores that keep their current POS (PharNix, KarobarPlus, SellyPOS or any POS that exports CSV) and still want refill reminders and the expiry radar. Files are **CSV only**: XLSX/XLS is rejected with 400 ("export as CSV"). CSV bodies are `text/csv`, `text/plain` or JSON `{csv}`.
+For stores that keep their current POS and still want refill reminders and the expiry radar. The **primary format is our own
+template**: the owner downloads `template.xlsx`, fills the Sales / Customers / Stock sheets (or pastes their POS export into
+them) and uploads the file on the web page **POS link** (`/integrations`). Excel `.xlsx` and CSV are accepted (old `.xls` is
+rejected: "save as .xlsx or CSV"). Uploading the same file again never duplicates anything. There is no sync app; a vendor or
+script can use the push API instead.
 
-**Presets are placeholders.** The `pharnix`, `karobarplus` and `sellypos` column presets are unverified guesses until we have real sample exports (PLAN §6.7); every source's `preset` says `verified: false` with a note. Header matching ignores case, spaces and punctuation (`#` reads as "no": `Invoice #` = `invoice no.`). Owners can override any column with a custom mapping.
+**Presets.** `posSystem: 'generic'` = our template (+ common English headers), `verified: true`. `pharnix`, `karobarplus` and
+`sellypos` are labelled examples only and **unverified placeholder guesses** until we have real sample exports (PLAN §6.7);
+`other` = no preset. Header matching ignores case, spaces and punctuation (`#` reads as "no": `Invoice #` = `invoice no.`).
+Owners can override any column with a custom mapping. Template rows whose first cell starts with `EXAMPLE-` are skipped.
 
 Fields (our names; push API records use exactly these keys; `*_rs` are rupees, e.g. `Rs 1,250.50` or `1,250/-`):
 - sales: `invoice_no`*, `date` (`DD/MM/YYYY` day-first, `DD-MM-YY`, `YYYY-MM-DD`, `5-Dec-2026`, time ignored; blank = today), `customer_phone`, `customer_name`, `item_code`/`barcode`/`item_name`* (one of), `qty_units`* or `qty` + `unit` (`tab/unit`, `strip/patta`, `box/pack`), `unit_price_rs` (per counted unit), `line_total_rs`, `payment_method`
@@ -108,15 +115,19 @@ Fields (our names; push API records use exactly these keys; `*_rs` are rupees, e
 - stock: `item_code`/`barcode`/`brand_name`* (one of), `salt`, `batch_no`, `expiry_date` (as inventory import; may be past), `qty_units`* (≥ 0), `cost_rs`, `retail_rs` (per unit)
 
 Endpoints:
+- `GET /integrations/template.xlsx` → our workbook: sheets `Instructions` (English + Roman Urdu), `Sales`, `Customers`, `Stock`, each with the header row (header notes explain formats; id/phone/date columns are text-formatted) and one grey `EXAMPLE-` row
+- `GET /integrations/template/{sales|customers|stock}.csv` → header + example row. Template headers: Sales `Invoice No, Date, Customer Phone, Customer Name, Item Code, Barcode, Item Name, Qty, Unit, Unit Price Rs, Line Total Rs, Payment Method`; Customers `Customer ID, Name, Phone`; Stock `Item Code, Barcode, Brand Name, Salt, Batch No, Expiry Date, Qty Units, Cost Rs, Retail Rs`
+- `GET /integrations/profiles` → `[{posSystem, label, verified, note, fields, required}]`
+- `POST /integrations/sources/:id/upload` — `multipart/form-data` with one `file` (≤ 10 MB, else 413) and optional fields (before the file) or query params `kind` (`sales|customers|stock`), `full=1`, `preview=1`. Format by magic bytes (zip → xlsx, else CSV text). Workbook: sheets named Sales / Customers / Stock (case-insensitive; also Sale, Customer, Inventory) are each processed; with none of those, the first data sheet is used as `kind`, or the kind is guessed from its headers (400 if it can't tell). Excel dates → `YYYY-MM-DD`; number cells as plain numbers (a phone typed as a number, 3001234567, still works). Order: customers → stock → sales. → `{sourceId, fileName, format:'xlsx'|'csv', preview, sheets:[{sheet, kind, ok, status?, error?, preview? (as the preview endpoint), result? (as the import endpoint, via 'upload')}]}`. One sheet's error (e.g. sales in builtin mode → `status: 409`) doesn't stop the others; `preview=1` writes nothing
 - `GET /integrations/mode` → `{posMode}` · `PATCH /integrations/mode {posMode: 'builtin'|'external'}` (stored in `store.pos_mode`, default `builtin`)
-- `POST /integrations/sources {name, posSystem: 'pharnix'|'karobarplus'|'sellypos'|'generic'|'other', mapping?}` → 201 source + `apiKey` (**shown once**; only its sha256 is stored)
-- `GET /integrations/sources` · `GET /integrations/sources/:id` → `[{id, name, posSystem, mapping, preset:{posSystem, verified, note}, createdAt, lastSyncAt}]`
+- `POST /integrations/sources {name, posSystem?: 'generic' (default, our template)|'pharnix'|'karobarplus'|'sellypos'|'other', mapping?}` → 201 source + `apiKey` (**shown once**; only its sha256 is stored)
+- `GET /integrations/sources` · `GET /integrations/sources/:id` → `[{id, name, posSystem, mapping, preset:{posSystem, label, verified, note}, createdAt, lastSyncAt}]`
 - `PATCH /integrations/sources/:id {name?, posSystem?, mapping?: {sales?|customers?|stock?: {field: "Header text"} | null} | null}` — replaces the mapping of the kinds given; `null` clears (stored as `integration_source.mapping_json`)
 - `POST /integrations/sources/:id/rotate-key` → `{id, apiKey}` (old key stops working)
-- `POST /integrations/sources/:id/preview/{sales|customers|stock}` (CSV) → `{sourceId, kind, preset, headers, mapping:{field: header|null}, unmappedHeaders, missingRequired, requiredFields, totalRows, rows:[{row, ok, record|error, match?:{medicineId, brandName, how}|null}] (first 5), posMode}`. Writes nothing
-- `POST /integrations/sources/:id/import/{sales|customers|stock}?full=1` (CSV) → `{runId, sourceId, kind, via:'csv', rows, created, updated, skipped, errors:[{row, error}], details, mapping}`. 400 if required columns aren't found (message lists the headers found). `row` = CSV line (header = 1). Bad rows are skipped, the rest kept
+- `POST /integrations/sources/:id/preview/{sales|customers|stock}` (CSV text body) → `{sourceId, kind, preset, headers, mapping:{field: header|null}, unmappedHeaders, missingRequired, requiredFields, totalRows, rows:[{row, ok, record|error, match?:{medicineId, brandName, how}|null}] (first 5), posMode}`. Writes nothing
+- `POST /integrations/sources/:id/import/{sales|customers|stock}?full=1` (CSV text body) → `{runId, sourceId, kind, via:'csv', rows, created, updated, skipped, errors:[{row, error}], details, mapping}`. 400 if required columns aren't found (message lists the headers found). `row` = CSV line (header = 1). Bad rows are skipped, the rest kept
 - `POST /integrations/push/{sales|customers|stock}?full=1` with header `x-api-key: <source key>` and a JSON array of records (or `{records:[…]}`, max 5000; numbers or strings; unknown keys ignored) → same result with `via:'push'`, `row` = 1-based index. 401 without / with a wrong key
-- `GET /integrations/sources/:id/runs` → newest first `[{id, sourceId, kind, via, rows, created, updated, skipped, errors, createdAt}]`
+- `GET /integrations/sources/:id/runs` → newest first `[{id, sourceId, kind, via: 'csv'|'upload'|'push', rows, created, updated, skipped, errors, createdAt}]`
 - `GET /integrations/unmatched?resolved=0|1&sourceId=` → `[{id, sourceId, sourceName, externalCode, rawName, seenCount, resolved, medicineId, brandName, lastSeenAt, suggestions:[{medicineId, brandName, salt}]}]` (most seen first)
 - `POST /integrations/unmatched/:id/resolve {medicineId}` → `{id, medicineId, brandName, externalIdSet}`; sets `medicine.external_id` to the item code when the medicine has none. Re-import the file to fill in the skipped lines
 

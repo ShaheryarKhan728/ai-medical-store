@@ -8,13 +8,14 @@ import { todayPK } from "../../lib/dates.js";
 import { normalizePKPhone } from "../../lib/phone.js";
 import { findCustomerByPhone, hasConsent, upsertCustomer } from "../core.js";
 import {
-  getMedicine, parseCsv, parseExpiry, parseRupees, searchMedicines, searchTokens, toUnits, type MedicineRow,
+  getMedicine, parseExpiry, parseRupees, searchMedicines, searchTokens, toUnits, type MedicineRow,
 } from "../inventory/service.js";
 import { listPlans, upsertPlanFromSale, type RefillPlan } from "../refills/service.js";
 import {
   FIELDS, IMPORT_KINDS, POS_SYSTEMS, REQUIRED, detectMapping, isChronicSalt, mapPaymentMethod, mapUnit, presetInfo,
   type CustomMapping, type DetectedMapping, type ImportKind, type PaymentMethod, type PosSystem,
 } from "./profiles.js";
+import { csvTable, detectFormat, kindForSheet, readWorkbook, type Table } from "./files.js";
 
 // ---------------------------------------------------------------------------------------------
 // Schema helpers
@@ -430,9 +431,10 @@ export function resolveUnmatched(ctx: AppContext, id: number, input: z.input<typ
 // ---------------------------------------------------------------------------------------------
 
 export interface RowErr { row: number; error: string }
+export type Via = "csv" | "upload" | "push";
 
 export interface ImportOutcome {
-  runId: number; sourceId: number; kind: ImportKind; via: "csv" | "push";
+  runId: number; sourceId: number; kind: ImportKind; via: Via;
   rows: number; created: number; updated: number; skipped: number; errors: RowErr[];
   /** Kind-specific detail (unmatched lines, refill plans touched, medicines created, batches zeroed, ...). */
   details: Record<string, unknown>;
@@ -440,7 +442,7 @@ export interface ImportOutcome {
 
 interface Tally { rows: number; created: number; updated: number; skipped: number; errors: RowErr[]; details: Record<string, unknown> }
 
-function finishRun(ctx: AppContext, sourceId: number, kind: ImportKind, via: "csv" | "push", t: Tally): ImportOutcome {
+function finishRun(ctx: AppContext, sourceId: number, kind: ImportKind, via: Via, t: Tally): ImportOutcome {
   const runId = Number(ctx.db.prepare(`INSERT INTO import_run (source_id, kind, via, rows, created, updated, skipped, errors_json, created_at)
     VALUES (?,?,?,?,?,?,?,?,?)`).run(sourceId, kind, via, t.rows, t.created, t.updated, t.skipped, JSON.stringify(t.errors), nowIso(ctx)).lastInsertRowid);
   ctx.db.prepare("UPDATE integration_source SET last_sync_at = ? WHERE id = ?").run(nowIso(ctx), sourceId);
@@ -736,7 +738,7 @@ function importStock(ctx: AppContext, sourceId: number, recs: RawRecord[], t: Ta
 export interface ImportOpts { full?: boolean }
 
 /** Import already-keyed records (push API, or CSV after mapping). Idempotent on external ids. */
-export function importRecords(ctx: AppContext, sourceId: number, kind: ImportKind, recs: RawRecord[], via: "csv" | "push", opts: ImportOpts = {}): ImportOutcome {
+export function importRecords(ctx: AppContext, sourceId: number, kind: ImportKind, recs: RawRecord[], via: Via, opts: ImportOpts = {}): ImportOutcome {
   getSourceRow(ctx, sourceId);
   ensureIntegrationIndexes(ctx.db);
   return tx(ctx.db, () => {
@@ -749,43 +751,50 @@ export function importRecords(ctx: AppContext, sourceId: number, kind: ImportKin
   });
 }
 
-function csvRows(csv: string): string[][] {
+function csvText(csv: string): Table {
   if (csv.startsWith("PK\u0003\u0004") || csv.startsWith("\u00d0\u00cf\u0011\u00e0")) {
-    throw badRequest("this looks like an Excel file: XLSX/XLS is not supported, export as CSV from your POS (or Save As → CSV in Excel)");
+    throw badRequest("this is an Excel file: upload it with POST /api/integrations/sources/:id/upload (multipart), or send CSV text here");
   }
-  const rows = parseCsv(csv);
-  if (!rows.length) throw badRequest("empty CSV");
-  return rows;
+  const t = csvTable(csv);
+  if (!t.headers.length) throw badRequest("empty CSV");
+  return t;
 }
 
-function mapCsv(ctx: AppContext, source: SourceRow, kind: ImportKind, csv: string): { detected: DetectedMapping; headers: string[]; recs: RawRecord[] } {
-  const rows = csvRows(csv);
-  const headers = rows[0]!.map((h) => h.trim());
+function mapTable(source: SourceRow, kind: ImportKind, table: Table): { detected: DetectedMapping; recs: RawRecord[] } {
   const custom = parseMapping(source.mapping_json)[kind];
-  const detected = detectMapping(headers, source.pos_system, kind, custom);
-  const recs = rows.slice(1).map((r, i) => {
+  const detected = detectMapping(table.headers, source.pos_system, kind, custom);
+  const recs = table.rows.map((r) => {
     const f: Record<string, string> = {};
-    for (const [field, idx] of Object.entries(detected.columns)) f[field] = r[idx] ?? "";
-    return { row: i + 2, f };
+    for (const [field, idx] of Object.entries(detected.columns)) f[field] = r.cells[idx] ?? "";
+    return { row: r.row, f };
   });
-  return { detected, headers, recs };
+  return { detected, recs };
 }
 
-/** Import a CSV export. 400 when required columns can't be found (lists what was found). */
-export function importCsvFor(ctx: AppContext, sourceId: number, kind: ImportKind, csv: string, opts: ImportOpts = {}): ImportOutcome & { mapping: Record<string, string | null> } {
+function missingColumnsError(sourceId: number, kind: ImportKind, detected: DetectedMapping, headers: string[]) {
+  return badRequest(`${kind}: could not find column(s) for ${detected.missingRequired.join("; ")}. Headers found: ${headers.join(", ") || "(none)"}. ` +
+    `Use our template (GET /api/integrations/template.xlsx) or save a custom mapping with PATCH /api/integrations/sources/${sourceId} {mapping:{${kind}:{field:"Header"}}}.`);
+}
+
+export type TableImport = ImportOutcome & { mapping: Record<string, string | null> };
+
+/** Import one sheet / CSV file of a known kind. 400 when required columns can't be found (lists what was found). */
+export function importTable(ctx: AppContext, sourceId: number, kind: ImportKind, table: Table, opts: ImportOpts & { via?: "csv" | "upload" } = {}): TableImport {
   const source = getSourceRow(ctx, sourceId);
-  const { detected, headers, recs } = mapCsv(ctx, source, kind, csv);
-  if (detected.missingRequired.length) {
-    throw badRequest(`could not find column(s) for ${detected.missingRequired.join("; ")}. Headers found: ${headers.join(", ")}. ` +
-      `Save a custom mapping with PATCH /api/integrations/sources/${sourceId} {mapping:{${kind}:{field:"Header"}}}, or check the export is CSV.`);
-  }
-  return { ...importRecords(ctx, sourceId, kind, recs, "csv", opts), mapping: detected.mapping };
+  const { detected, recs } = mapTable(source, kind, table);
+  if (detected.missingRequired.length) throw missingColumnsError(sourceId, kind, detected, table.headers);
+  return { ...importRecords(ctx, sourceId, kind, recs, opts.via ?? "csv", opts), mapping: detected.mapping };
+}
+
+export function importCsvFor(ctx: AppContext, sourceId: number, kind: ImportKind, csv: string, opts: ImportOpts = {}): TableImport {
+  getSourceRow(ctx, sourceId);
+  return importTable(ctx, sourceId, kind, csvText(csv), opts);
 }
 
 /** Detected mapping + first 5 parsed rows (with the medicine each would match). Writes nothing. */
-export function previewCsv(ctx: AppContext, sourceId: number, kind: ImportKind, csv: string) {
+export function previewTable(ctx: AppContext, sourceId: number, kind: ImportKind, table: Table) {
   const source = getSourceRow(ctx, sourceId);
-  const { detected, headers, recs } = mapCsv(ctx, source, kind, csv);
+  const { detected, recs } = mapTable(source, kind, table);
   const sample = recs.slice(0, 5).map((r) => {
     try {
       if (kind === "sales") {
@@ -802,11 +811,81 @@ export function previewCsv(ctx: AppContext, sourceId: number, kind: ImportKind, 
     }
   });
   return {
-    sourceId, kind, preset: presetInfo(source.pos_system), headers, mapping: detected.mapping,
+    sourceId, kind, preset: presetInfo(source.pos_system), headers: table.headers, mapping: detected.mapping,
     unmappedHeaders: detected.unmappedHeaders, missingRequired: detected.missingRequired,
     requiredFields: REQUIRED[kind].map((g) => g.join(" or ")), totalRows: recs.length, rows: sample,
     posMode: getPosMode(ctx),
   };
+}
+
+export function previewCsv(ctx: AppContext, sourceId: number, kind: ImportKind, csv: string) {
+  getSourceRow(ctx, sourceId);
+  return previewTable(ctx, sourceId, kind, csvText(csv));
+}
+
+// ----- one-file upload (Excel or CSV) -----
+
+/** Guess the kind of a single sheet from its headers: the kind whose required columns are all there and that maps the most columns. */
+export function guessKind(source: { pos_system: PosSystem; mapping_json: string | null }, headers: string[]): ImportKind | null {
+  const custom = parseMapping(source.mapping_json);
+  const scored = IMPORT_KINDS.map((k) => {
+    const d = detectMapping(headers, source.pos_system, k, custom[k]);
+    return { k, ok: d.missingRequired.length === 0, n: Object.keys(d.columns).length };
+  }).filter((x) => x.ok).sort((a, b) => b.n - a.n);
+  if (!scored.length || (scored.length > 1 && scored[0]!.n === scored[1]!.n)) return null;
+  return scored[0]!.k;
+}
+
+export interface UploadOpts { kind?: ImportKind; full?: boolean; preview?: boolean }
+
+export interface UploadSheetResult {
+  sheet: string; kind: ImportKind; ok: boolean; status?: number; error?: string;
+  result?: TableImport; preview?: ReturnType<typeof previewTable>;
+}
+
+// Customers first (names), then stock (creates medicines sales lines can match), then sales.
+const UPLOAD_ORDER: ImportKind[] = ["customers", "stock", "sales"];
+
+/**
+ * One uploaded file: an Excel workbook (sheets named Sales / Customers / Stock; or the first sheet
+ * as `kind` / a guessed kind) or a CSV file (one kind). Each sheet is imported (or previewed) on its
+ * own: an error in one sheet (e.g. sales in builtin mode → 409) doesn't stop the others.
+ */
+export async function uploadFile(ctx: AppContext, sourceId: number, file: { fileName: string; data: Buffer }, opts: UploadOpts = {}) {
+  const source = getSourceRow(ctx, sourceId);
+  const format = detectFormat(file.data, file.fileName);
+  const tables: { name: string; kind: ImportKind | null; table: Table }[] = [];
+  if (format === "xlsx") {
+    const sheets = await readWorkbook(file.data);
+    const named = sheets.map((s) => ({ ...s, kind: kindForSheet(s.name) })).filter((s) => s.kind && s.table.headers.length);
+    if (named.length) {
+      for (const s of named) if (!opts.kind || s.kind === opts.kind) tables.push({ name: s.name, kind: s.kind, table: s.table });
+    } else {
+      const first = sheets.find((s) => s.table.headers.length && kindForSheet(s.name) === null && !/instruction/i.test(s.name));
+      if (first) tables.push({ name: first.name, kind: opts.kind ?? guessKind(source, first.table.headers), table: first.table });
+    }
+  } else {
+    const table = csvTable(file.data.toString("utf8"));
+    if (table.headers.length) tables.push({ name: file.fileName || "CSV", kind: opts.kind ?? guessKind(source, table.headers), table });
+  }
+  if (!tables.length) throw badRequest("no data found: fill the Sales, Customers or Stock sheet of our template (keep the header row), or upload a CSV with a header row");
+  const unknown = tables.find((t) => !t.kind);
+  if (unknown) {
+    throw badRequest(`can't tell whether '${unknown.name}' is sales, customers or stock from its headers (${unknown.table.headers.join(", ")}). ` +
+      "Name the sheet Sales / Customers / Stock, choose the kind, or use our template.");
+  }
+  tables.sort((a, b) => UPLOAD_ORDER.indexOf(a.kind!) - UPLOAD_ORDER.indexOf(b.kind!));
+  const sheets: UploadSheetResult[] = tables.map((t) => {
+    const kind = t.kind!;
+    try {
+      if (opts.preview) return { sheet: t.name, kind, ok: true, preview: previewTable(ctx, sourceId, kind, t.table) };
+      return { sheet: t.name, kind, ok: true, result: importTable(ctx, sourceId, kind, t.table, { full: opts.full, via: "upload" }) };
+    } catch (e) {
+      if (!(e instanceof HttpError)) throw e;
+      return { sheet: t.name, kind, ok: false, status: e.statusCode, error: e.message };
+    }
+  });
+  return { sourceId, fileName: file.fileName, format, preview: !!opts.preview, sheets };
 }
 
 const pushRecord = z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]));

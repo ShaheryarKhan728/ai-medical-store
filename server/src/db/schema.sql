@@ -224,7 +224,7 @@ CREATE TABLE IF NOT EXISTS import_run (
   id INTEGER PRIMARY KEY,
   source_id INTEGER NOT NULL REFERENCES integration_source(id),
   kind TEXT NOT NULL CHECK (kind IN ('sales','customers','stock')),
-  via TEXT NOT NULL DEFAULT 'csv' CHECK (via IN ('csv','push')),
+  via TEXT NOT NULL DEFAULT 'csv' CHECK (via IN ('csv','upload','push')),
   rows INTEGER NOT NULL DEFAULT 0,
   created INTEGER NOT NULL DEFAULT 0,
   updated INTEGER NOT NULL DEFAULT 0,
