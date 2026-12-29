@@ -80,7 +80,19 @@ export function listPlans(ctx: AppContext, filter: { customerId?: number } = {})
   const rows = filter.customerId !== undefined
     ? ctx.db.prepare("SELECT * FROM refill_plan WHERE customer_id = ? ORDER BY run_out_date, id").all(filter.customerId)
     : ctx.db.prepare("SELECT * FROM refill_plan ORDER BY run_out_date, id").all();
-  return (rows as unknown as PlanRow[]).map(toPlan);
+  return (rows as unknown as PlanRow[]).map((r) => ({ ...toPlan(r), ...planLabels(ctx, r) }));
+}
+
+/** Display fields for plan lists: names and the latest reminder for the plan. */
+function planLabels(ctx: AppContext, r: PlanRow) {
+  const c = ctx.db.prepare("SELECT name, phone FROM customer WHERE id = ?").get(r.customer_id) as { name: string; phone: string } | undefined;
+  const m = ctx.db.prepare("SELECT brand_name FROM medicine WHERE id = ?").get(r.medicine_id) as { brand_name: string } | undefined;
+  const last = ctx.db.prepare("SELECT status, due_date FROM reminder WHERE refill_plan_id = ? ORDER BY due_date DESC, id DESC LIMIT 1")
+    .get(r.id) as { status: string; due_date: string } | undefined;
+  return {
+    customerName: c?.name ?? null, phone: c?.phone ?? null, brandName: m?.brand_name ?? null,
+    lastReminderStatus: last?.status ?? null, lastReminderDate: last?.due_date ?? null,
+  };
 }
 
 export interface PlanInput {

@@ -10,6 +10,7 @@ shape of endpoints listed here without updating this file.
 ## Core (develop)
 - `GET /health` → `{ ok, messaging }`
 - `GET /store`
+- `GET /staff` → `[{id, name, phone, role}]` (role: owner / pharmacist / cashier)
 - `GET /customers?q=` · `POST /customers {name, phone, language?, address?, refillConsent?}` → `{id}` · `GET /customers/:id` (+ `refillConsent`)
 - `POST /customers/:id/consent {purpose, granted}`
 
@@ -30,7 +31,7 @@ Medicine objects are DB rows (`id, brand_name, salt, company, form, units_per_st
 
 ## Refills — `/refills` (feature/refill-reminders)
 - `POST /refills/plans {customerId, medicineId, qtyUnits, dosePerDay, purchaseDate?, conditionTag?, saleId?}` → 201 plan `{id, customerId, medicineId, conditionTag, dosePerDay, lastQtyUnits, lastPurchaseDate, runOutDate, active, sourceSaleId, createdAt}` with `runOutDate = purchaseDate + floor(qty / dosePerDay)`; `purchaseDate` defaults to today. Re-purchase of the same medicine updates the plan (leftover days carry over). 404 for unknown customer/medicine.
-- `GET /refills/plans?customerId=` · `GET /refills/plans/:id` · `PATCH /refills/plans/:id {active?, dosePerDay?, conditionTag?}` (a new dose recomputes `runOutDate` from the last purchase)
+- `GET /refills/plans?customerId=` · `GET /refills/plans/:id` · `PATCH /refills/plans/:id {active?, dosePerDay?, conditionTag?}` (a new dose recomputes `runOutDate` from the last purchase). List rows also carry `customerName, phone, brandName, lastReminderStatus, lastReminderDate`.
 - `POST /refills/run?date=` → builds the day's reminders (default today, Asia/Karachi) for active plans where `runOut - date ∈ {3, 1, -2}`, consenting customers only, at most one reminder per customer per day (several due plans → one combined message, attached to the most urgent plan); idempotent. A plan whose reminder was already answered (replied / skipped / converted) is not reminded again until it is re-purchased. → `{date, created, skippedNoConsent, reminders:[{reminderId, customerId, planIds, daysLeft}]}`. Runs automatically every day at 09:00 Asia/Karachi (`REFILL_AUTO_SEND=1` also sends through the adapter).
 - `GET /refills/today?date=` → `{date, counters:{dueToday, sentToday, returnedThisMonth}, rows:[{reminderId, customerId, customerName, phone, conditionTag, daysLeft, status, messageText, waLink, optedOut, sentAt, planId}]}`. `returnedThisMonth` = reminders with status `converted` sent (or due) in the month of `date`; `conditionTag` lists the tags of all plans the reminder covers.
 - `GET /refills/reminders/:id` → one row as above
@@ -65,5 +66,5 @@ Medicine objects are DB rows (`id, brand_name, salt, company, form, units_per_st
 - `POST /whatsapp/orders/:id/lines/:lineId {medicineId?, qtyUnits?, approved?}` · `POST /whatsapp/orders/:id/approve {pharmacistId}` → prices and sends bill · `POST /whatsapp/orders/:id/fulfil {paymentMethod}` → creates POS sale
 - Intents understood in Roman Urdu / Urdu / English: yes (haan, ji, han, ہاں, yes, bhej do), no, STOP / band, START, order text ("Panadol 2 patte", "norvasc ka 1 dabba"), prescription image, address, pickup/delivery, payment choice
 
-## Reports — `/reports` (feature/web-dashboard owns the UI; endpoints built on develop after merges)
-- `GET /reports/summary?from=&to=` → `{salesByChannel, refillRevenue, returnRate, remindersSent, replies, outOfStockDemand[], expiringStockValue, khataOutstanding}`
+## Reports — `/reports`
+- `GET /reports/summary?from=&to=` (inclusive Asia/Karachi dates; default: 1st of this month to today) → `{from, to, salesByChannel: {counter, whatsapp, refill}, salesTotal, salesCount, refillRevenue, remindersSent, replies, returned, returnRate (0..1), outOfStockDemand: [{medicineId, brandName, rawText, count}], expiringStockValue (cost, ≤90 days), expiredStockValue, khataOutstanding}`. Money in paisa. A reminder counts as sent if its status is sent/replied/converted/skipped. Returned = converted.

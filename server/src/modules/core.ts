@@ -57,6 +57,8 @@ export function findCustomerByPhone(ctx: AppContext, phone: string) {
 export const plugin: FastifyPluginAsync<{ ctx: AppContext }> = async (app, { ctx }) => {
   app.get("/store", async () => ctx.db.prepare("SELECT * FROM store WHERE id = 1").get() ?? null);
 
+  app.get("/staff", async () => ctx.db.prepare("SELECT id, name, phone, role FROM staff ORDER BY id").all());
+
   app.get("/customers", async (req) => {
     const q = (req.query as { q?: string }).q;
     if (q) return ctx.db.prepare("SELECT * FROM customer WHERE name LIKE ? OR phone LIKE ? ORDER BY name LIMIT 50").all(`%${q}%`, `%${q}%`);
