@@ -1,4 +1,5 @@
-import { NavLink, Navigate, Route, Routes } from "react-router";
+import { useEffect, useRef } from "react";
+import { NavLink, Navigate, Route, Routes, useLocation } from "react-router";
 import { api } from "./api";
 import { useOnline } from "./pwa";
 import { useApi } from "./ui";
@@ -30,6 +31,12 @@ const NAV: { to: string; label: string; primary?: boolean }[] = [
 export default function App() {
   const store = useApi(() => api.store(), []);
   const online = useOnline();
+  const navRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  // On a phone the nav scrolls sideways; keep the current page's link in view (it was often cut off at the edge).
+  useEffect(() => {
+    navRef.current?.querySelector<HTMLElement>("a.active")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [pathname]);
   return (
     <div className="app">
       <header className="topbar no-print">
@@ -37,7 +44,7 @@ export default function App() {
           <span className="logo" aria-hidden>✚</span>
           <span>{store.data?.name ?? "AI Medical Store"}</span>
         </NavLink>
-        <nav className="nav" aria-label="Main">
+        <nav className="nav" aria-label="Main" ref={navRef}>
           <NavLink to="/" end>Home</NavLink>
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} className={n.primary ? "nav-primary" : undefined}>

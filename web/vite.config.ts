@@ -34,7 +34,9 @@ function swPlugin(): Plugin {
   };
 }
 
-const apiProxy = { "/api": { target: "http://localhost:3000", changeOrigin: true } };
+// API_PORT points the /api proxy at another API port (the e2e tests run one on 3100); default 3000.
+const apiPort = Number(process.env.API_PORT) || 3000;
+const apiProxy = { "/api": { target: `http://localhost:${apiPort}`, changeOrigin: true } };
 
 export default defineConfig({
   plugins: [react(), swPlugin()],

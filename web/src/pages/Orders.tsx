@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, isRx, type Medicine, type Order, type OrderLine, type OrderStatus } from "../api";
-import { formatRs, PAYMENT_METHODS, type PaymentMethod } from "../format";
+import { dateTimePK, formatRs, PAYMENT_METHODS, type PaymentMethod } from "../format";
 import { Empty, ErrorLine, Load, MedicinePicker, PharmacistSelect, RxBadge, useAction, useApi } from "../ui";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -65,7 +65,7 @@ function OrderQueue() {
                         #{o.id} {o.customerName ?? o.customerPhone ?? o.phone ?? `Customer ${o.customerId}`}
                       </div>
                       <div className="row-sub muted">
-                        {SOURCE_LABEL[o.source] ?? o.source} · {o.createdAt?.slice(0, 16).replace("T", " ")}
+                        {SOURCE_LABEL[o.source] ?? o.source} · {dateTimePK(o.createdAt)}
                       </div>
                     </div>
                     <div className="right">

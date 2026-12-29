@@ -54,6 +54,35 @@ export function todayPK(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
+/** Server timestamps are UTC ISO ("2026-12-29T19:36:00.000Z"; SQLite "2026-12-29 19:36:00" = UTC too). */
+function parseUtc(ts: string): Date | null {
+  const iso = ts.includes("T") ? ts : ts.replace(" ", "T");
+  const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + "Z");
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** A server timestamp as its Asia/Karachi date, YYYY-MM-DD ("2026-12-29T19:36Z" -> "2026-12-30"). Bare dates pass through. */
+export function datePK(ts: string | null | undefined): string | undefined {
+  if (!ts) return undefined;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ts)) return ts;
+  const d = parseUtc(ts);
+  return d ? todayPK(d) : ts.slice(0, 10);
+}
+
+/** A server timestamp as Asia/Karachi clock time, HH:mm ("2026-12-29T19:36Z" -> "00:36"). */
+export function timePK(ts: string | null | undefined): string {
+  if (!ts) return "";
+  const d = parseUtc(ts);
+  if (!d) return ts.slice(11, 16);
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+}
+
+/** "2026-12-29T19:36:00Z" -> "2026-12-30 00:36" (Asia/Karachi). */
+export function dateTimePK(ts: string | null | undefined): string {
+  if (!ts) return "";
+  return `${datePK(ts)} ${timePK(ts)}`;
+}
+
 export function firstOfMonthPK(now: Date = new Date()): string {
   return todayPK(now).slice(0, 8) + "01";
 }

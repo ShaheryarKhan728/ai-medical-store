@@ -54,6 +54,20 @@ export function findCustomerByPhone(ctx: AppContext, phone: string) {
     | undefined;
 }
 
+/**
+ * Phones are stored E.164, but the counter types them the local way ("0300-1234567", "0300 123").
+ * Turn a typed number (or the start of one) into the stored form for a LIKE search; non-numbers pass through.
+ */
+export function phoneSearchTerm(q: string): string {
+  const full = normalizePKPhone(q);
+  if (full) return full;
+  const digits = q.replace(/\D/g, "");
+  if (digits.length < 3 || /[a-z]/i.test(q)) return q;
+  if (digits.startsWith("00")) return digits.slice(2);
+  if (digits.startsWith("0")) return "+92" + digits.slice(1);
+  return digits;
+}
+
 export const plugin: FastifyPluginAsync<{ ctx: AppContext }> = async (app, { ctx }) => {
   app.get("/store", async () => ctx.db.prepare("SELECT * FROM store WHERE id = 1").get() ?? null);
 
@@ -61,7 +75,10 @@ export const plugin: FastifyPluginAsync<{ ctx: AppContext }> = async (app, { ctx
 
   app.get("/customers", async (req) => {
     const q = (req.query as { q?: string }).q;
-    if (q) return ctx.db.prepare("SELECT * FROM customer WHERE name LIKE ? OR phone LIKE ? ORDER BY name LIMIT 50").all(`%${q}%`, `%${q}%`);
+    if (q) {
+      const phone = phoneSearchTerm(q);
+      return ctx.db.prepare("SELECT * FROM customer WHERE name LIKE ? OR phone LIKE ? ORDER BY name LIMIT 50").all(`%${q}%`, `%${phone}%`);
+    }
     return ctx.db.prepare("SELECT * FROM customer ORDER BY name LIMIT 200").all();
   });
 

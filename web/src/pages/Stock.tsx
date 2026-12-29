@@ -264,7 +264,8 @@ function SupplierSelect({ value, onChange, allLabel = "—" }: { value: string; 
 function Reorder() {
   const [supplierId, setSupplierId] = useState("");
   const state = useApi(() => api.reorder(), []);
-  const wa = useApi(() => api.reorderWhatsapp(supplierId ? Number(supplierId) : undefined), [supplierId]);
+  // No distributor chosen = nobody to send to; the API would answer 400, so don't ask.
+  const wa = useApi(() => (supplierId ? api.reorderWhatsapp(Number(supplierId)) : Promise.resolve(null)), [supplierId]);
   return (
     <div className="card">
       <header className="page-head">
@@ -274,6 +275,7 @@ function Reorder() {
           {wa.data?.link && <WaButton href={wa.data.link}>Distributor ko WhatsApp{wa.data.supplierName ? ` (${wa.data.supplierName})` : ""}</WaButton>}
         </div>
       </header>
+      {!supplierId && <p className="muted small">Distributor chunein: us ke liye WhatsApp order tayyar ho jaye ga.</p>}
       {wa.error !== undefined && supplierId && <p className="muted small">Is distributor ke liye kuch mangwana nahin, ya us ka phone number nahin.</p>}
       <Load state={state} emptyTitle="Reorder list abhi available nahin">
         {(rows) =>

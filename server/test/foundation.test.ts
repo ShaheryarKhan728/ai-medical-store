@@ -32,4 +32,17 @@ describe("foundation", () => {
     const bad = await app.inject({ method: "POST", url: "/api/customers", payload: { name: "X", phone: "123" } });
     expect(bad.statusCode).toBe(400);
   });
+
+  it("customer search finds a phone typed the local way (stored as E.164)", async () => {
+    const { app } = await makeTestApp();
+    await app.inject({ method: "POST", url: "/api/customers", payload: { name: "Ramesh", phone: "03012223344" } });
+    const find = async (q: string) =>
+      (await app.inject({ url: `/api/customers?q=${encodeURIComponent(q)}` })).json().map((c: { name: string }) => c.name);
+    expect(await find("0301-2223344")).toEqual(["Ramesh"]);
+    expect(await find("0301 222")).toEqual(["Ramesh"]);
+    expect(await find("+923012223344")).toEqual(["Ramesh"]);
+    expect(await find("2223344")).toEqual(["Ramesh"]);
+    expect(await find("Rame")).toEqual(["Ramesh"]);
+    expect(await find("0399")).toEqual([]);
+  });
 });

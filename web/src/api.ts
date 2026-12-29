@@ -528,8 +528,9 @@ export const api = {
   batchAction: (batchId: number, action: "return" | "write_off") => post(`/inventory/batches/${batchId}/action`, { action }),
   reorder: async () => asArray<ReorderRow>(await get<unknown>("/inventory/reorder"), "medicines"),
   /** Without a supplier, lists every reorder item (`all=1`). 409 when nothing to order. */
-  reorderWhatsapp: (supplierId?: number) =>
-    get<ReorderWhatsapp>("/inventory/reorder/whatsapp", supplierId ? { supplierId } : { all: 1 }),
+  /** The server needs a supplier: the message goes to that distributor's phone. `all` lists every reorder item. */
+  reorderWhatsapp: (supplierId: number, all?: boolean) =>
+    get<ReorderWhatsapp>("/inventory/reorder/whatsapp", all ? { supplierId, all: 1 } : { supplierId }),
 
   refillsToday: (date?: string) => get<RefillsToday>("/refills/today", { date }),
   refillsRun: (date?: string) => post<unknown>("/refills/run", {}, { date }),

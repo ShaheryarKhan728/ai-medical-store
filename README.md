@@ -97,6 +97,29 @@ run `ollama pull glm-ocr:q8_0` (a 1.6 GB download), and in `.env` replace the Ge
 `RX_PROVIDER=ocr` and `RX_MODEL_URL=http://localhost:11434/v1`. Measured on a 4-core CPU with no GPU:
 about 30 s per photo and about 2–3 GB of RAM. Accuracy is in `server/scripts/rx-bench-data/results/RESULTS.md`.
 
+## End-to-end tests
+
+Playwright drives the dashboard in Chromium the way a person does: a counter sale, khata, refill reminders on
+Aaj, a WhatsApp order and a prescription order typed into the simulator as the customer, pharmacist approval,
+expiry, stock, POS link upload, settings and reports. Every flow runs twice, at laptop size (1366×768) and at
+phone size (Pixel 7), each against its own fresh demo database, plus a check of the installable app (PWA) on a
+production build. Nothing touches `server/ams.db` or the internet.
+
+On Windows (PowerShell), once:
+```powershell
+npx playwright install chromium
+```
+Then, whenever you want to check the app:
+```powershell
+npm run e2e
+```
+It starts its own copies of the app on ports 3100/5174 (laptop), 3101/5176 (phone) and 5175 (PWA build), so it
+can run while `npm run dev` is open. `npm run e2e:ui` opens Playwright's window to watch the tests step by step.
+Screenshots of failures go to `e2e\test-results\`. To use a Chromium that is already installed elsewhere instead
+of `npx playwright install chromium`, set `PW_CHROMIUM_PATH` to its executable (e.g. on Linux
+`PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e`). The specs are in `e2e/specs/`, the test settings in
+`e2e/playwright.config.ts`, and `e2e/serve.mjs` starts the servers with their settings set in code.
+
 ## Prescription reading
 
 Every prescription photo becomes an order in the pharmacist queue. A reader only drafts lines;

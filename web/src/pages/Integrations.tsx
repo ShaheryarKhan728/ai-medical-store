@@ -3,7 +3,7 @@ import {
   api, templateCsvUrl, TEMPLATE_XLSX_URL, type ImportKind, type IntegrationSource, type PosMode, type PosSystem, type SheetImport,
   type SheetPreview, type UnmatchedItem, type UploadResult,
 } from "../api";
-import { formatDate, formatRs } from "../format";
+import { datePK, formatDate, formatRs } from "../format";
 import { Empty, ErrorLine, Load, MedicinePicker, useAction, useApi, type Loadable } from "../ui";
 
 const KIND_LABEL: Record<ImportKind, string> = { sales: "Sales (bikri)", customers: "Customers", stock: "Stock" };
@@ -128,7 +128,7 @@ function SourcesCard({ state, sourceId, onSelect }: {
       </Load>
       {selected && (
         <p className="muted small">
-          {selected.preset.note} {selected.lastSyncAt ? `Aakhri sync: ${formatDate(selected.lastSyncAt.slice(0, 10))}.` : ""}
+          {selected.preset.note} {selected.lastSyncAt ? `Aakhri sync: ${formatDate(datePK(selected.lastSyncAt))}.` : ""}
         </p>
       )}
       <div className="form-row">
@@ -321,7 +321,7 @@ function RunsCard({ sourceId, tick }: { sourceId: number; tick: number }) {
                 <li key={r.id} className="row">
                   <div className="row-main">
                     <div className="row-title">
-                      {KIND_LABEL[r.kind]} <span className="muted small">· {r.via} · {formatDate(r.createdAt.slice(0, 10))}</span>
+                      {KIND_LABEL[r.kind]} <span className="muted small">· {r.via} · {formatDate(datePK(r.createdAt))}</span>
                     </div>
                     <div className="row-sub">
                       {r.created} naye · {r.updated} update · {r.skipped} pehle se · {r.rows} rows

@@ -11,7 +11,7 @@ shape of endpoints listed here without updating this file.
 - `GET /health` → `{ ok, messaging }`
 - `GET /store`
 - `GET /staff` → `[{id, name, phone, role}]` (role: owner / pharmacist / cashier)
-- `GET /customers?q=` · `POST /customers {name, phone, language?, address?, refillConsent?}` → `{id}` · `GET /customers/:id` (+ `refillConsent`)
+- `GET /customers?q=` (name, or phone typed any way: `0300-1234567`, `0300 123`, `+92300…`) · `POST /customers {name, phone, language?, address?, refillConsent?}` → `{id}` · `GET /customers/:id` (+ `refillConsent`)
 - `POST /customers/:id/consent {purpose, granted}`
 
 ## Inventory & expiry — `/inventory` (feature/inventory-expiry)

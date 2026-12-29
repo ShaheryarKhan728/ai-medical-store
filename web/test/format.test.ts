@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  daysLeftLabel, formatDate, formatPercent, formatRs, isUrgent, rupeesToPaisa, stockLabel, todayPK, toUnits, waMeLink,
+  datePK, dateTimePK, daysLeftLabel, formatDate, formatPercent, formatRs, isUrgent, rupeesToPaisa, stockLabel, timePK, todayPK, toUnits, waMeLink,
 } from "../src/format";
 
 describe("formatRs", () => {
@@ -54,5 +54,18 @@ describe("units and misc", () => {
     expect(waMeLink("+923001234567", "Salam ji")).toBe("https://wa.me/923001234567?text=Salam%20ji");
     // 20:30 UTC on 29 Dec is already 30 Dec in Pakistan (UTC+5).
     expect(todayPK(new Date("2026-12-29T20:30:00Z"))).toBe("2026-12-30");
+  });
+});
+
+describe("server timestamps in Asia/Karachi", () => {
+  it("shows UTC timestamps as Karachi date and time (UTC+5)", () => {
+    expect(dateTimePK("2026-12-29T19:36:00.000Z")).toBe("2026-12-30 00:36");
+    expect(datePK("2026-12-29T19:36:00.000Z")).toBe("2026-12-30");
+    expect(timePK("2026-12-29T04:05:00Z")).toBe("09:05");
+    // SQLite datetime('now') has no zone but is UTC too.
+    expect(dateTimePK("2026-12-29 19:36:00")).toBe("2026-12-30 00:36");
+    expect(datePK("2027-01-20")).toBe("2027-01-20");
+    expect(datePK(undefined)).toBeUndefined();
+    expect(timePK(null)).toBe("");
   });
 });
