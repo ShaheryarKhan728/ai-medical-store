@@ -61,7 +61,7 @@ describe("whatsapp: text order → bill → delivery → payment → OTP", () =>
     const { app, ctx } = await makeTestApp();
     const bill = (await say(app, AHMED, "Panadol 2 patte aur brufen 10 goli"))[0]!;
     expect(bill).toContain("• 2 patte × Panadol 500mg — Rs 50");
-    expect(bill).toContain("• 1 patta × Brufen 400 — Rs 90");
+    expect(bill).toContain("• 10 goliyan × Brufen 400 — Rs 90"); // echoes "brufen 10 goli"
     expect(bill).toContain("Kul raqam: Rs 140");
     expect(bill).toContain("1 Ghar delivery\n2 Store se pickup");
     let o = await latestOrder(app);
@@ -234,7 +234,7 @@ describe("whatsapp: Rx-only and pharmacist approval", () => {
     expect(edited.lines[0]).toMatchObject({ brandName: "Risek 20", qtyUnits: 14, approved: false });
     const ok = await post(app, `/api/whatsapp/orders/${o.id}/approve`, { pharmacistId: 1 }); // owner
     expect(ok.statusCode).toBe(200);
-    expect(ok.json().replies[0]).toContain("• 1 dabba × Risek 20 — Rs 280");
+    expect(ok.json().replies[0]).toContain("• 2 patte × Risek 20 — Rs 280"); // echoes "2 strip"
   });
 
   it("ambiguous salt names stay unmapped with candidates", async () => {
@@ -373,5 +373,15 @@ describe("whatsapp: conversations and order lists", () => {
     expect((await app.inject({ method: "GET", url: "/api/whatsapp/orders?status=priced_sent" })).json()).toHaveLength(1);
     expect((await app.inject({ method: "GET", url: "/api/whatsapp/orders?status=bogus" })).statusCode).toBe(400);
     expect((await app.inject({ method: "GET", url: "/api/whatsapp/orders/999" })).statusCode).toBe(404);
+  });
+});
+
+describe("whatsapp: bill echoes the customer's unit", () => {
+  it('"Brufen 400 teen patte" is billed as 3 patte, not 1 dabba; "1 dabba" stays a box', async () => {
+    const { app } = await makeTestApp();
+    const bill = (await say(app, "+923001112222", "Brufen 400 teen patte")).join("\n");
+    expect(bill).toContain("• 3 patte × Brufen 400 — Rs 270");
+    const box = (await say(app, "+923001113333", "Brufen 400 ka 1 dabba")).join("\n");
+    expect(box).toContain("• 1 dabba × Brufen 400 — Rs 270");
   });
 });

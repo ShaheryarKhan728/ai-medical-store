@@ -118,7 +118,7 @@ Owners can override any column with a custom mapping. Template rows whose first 
 
 Fields (our names; push API records use exactly these keys; `*_rs` are rupees, e.g. `Rs 1,250.50` or `1,250/-`):
 - sales: `invoice_no`*, `date` (`DD/MM/YYYY` day-first, `DD-MM-YY`, `YYYY-MM-DD`, `5-Dec-2026`, time ignored; blank = today), `customer_phone`, `customer_name`, `item_code`/`barcode`/`item_name`* (one of), `qty_units`* or `qty` + `unit` (`tab/unit`, `strip/patta`, `box/pack`), `unit_price_rs` (per counted unit), `line_total_rs`, `payment_method`
-- customers: `external_id`, `name`, `phone` (`phone` or `external_id` required)
+- customers: `external_id`, `name`, `phone` (`phone` or `external_id` required), optional `khata_balance_rs` (what the customer owes now: the import adds one adjusting khata entry so the balance matches; blank = unchanged, and a new customer owes nothing) and `refill_consent` (yes/haan/1 or no/nahi/0, recorded as consent source `pos_import`; blank = nothing recorded, so no refill reminders)
 - stock: `item_code`/`barcode`/`brand_name`* (one of), `salt`, `batch_no`, `expiry_date` (as inventory import; may be past), `qty_units`* (≥ 0), `cost_rs`, `retail_rs` (per unit)
 
 Endpoints:

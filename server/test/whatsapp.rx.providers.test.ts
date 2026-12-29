@@ -35,7 +35,7 @@ describe("GeminiRxExtractor (native REST, fake fetch)", () => {
     expect((calls[0]!.init.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-key");
     const body = JSON.parse(String(calls[0]!.init.body));
     expect(body.contents[0].role).toBe("user");
-    expect(body.contents[0].parts[0]).toEqual({ inline_data: { mime_type: "image/png", data: IMG.base64 } });
+    expect(body.contents[0].parts[0]).toEqual({ inlineData: { mimeType: "image/png", data: IMG.base64 } });
     expect(typeof body.contents[0].parts[1].text).toBe("string");
     expect(body.systemInstruction.parts[0].text).toMatch(/pharmacist checks every line/);
     expect(body.generationConfig).toMatchObject({ temperature: 0, responseMimeType: "application/json" });

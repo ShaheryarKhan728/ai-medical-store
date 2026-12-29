@@ -6,7 +6,8 @@ import { tx } from "../../db/db.js";
 import { HttpError, badRequest, notFound } from "../../lib/errors.js";
 import { todayPK } from "../../lib/dates.js";
 import { normalizePKPhone } from "../../lib/phone.js";
-import { findCustomerByPhone, hasConsent, upsertCustomer } from "../core.js";
+import { findCustomerByPhone, hasConsent, recordConsent, upsertCustomer } from "../core.js";
+import { khataBalance } from "../pos/service.js";
 import {
   getMedicine, parseExpiry, parseRupees, searchMedicines, searchTokens, toUnits, type MedicineRow,
 } from "../inventory/service.js";
@@ -271,14 +272,54 @@ export function parseSaleRecord(r: RawRecord, defaultDate: string): SaleLineRec 
   };
 }
 
-export interface CustomerRec { row: number; externalId: string | null; name: string | null; phone: string | null; phoneRaw: string | null }
+export interface CustomerRec {
+  row: number; externalId: string | null; name: string | null; phone: string | null; phoneRaw: string | null;
+  /** Paisa owed now, or null when the column is blank / absent (= leave khata as it is; new customer owes nothing). */
+  khataBalance: number | null;
+  /** true = agreed to refill reminders, false = said no, null = blank (no consent recorded, so no reminders). */
+  refillConsent: boolean | null;
+}
+
+const YES = /^(y|yes|haan|han|ha|ji|jee|1|true|agreed?|ok)$/i;
+const NO = /^(n|no|nahi|nahin|0|false|stop)$/i;
 
 export function parseCustomerRecord(r: RawRecord): CustomerRec {
   const externalId = v(r, "external_id") || null;
   const phoneRaw = v(r, "phone") || null;
   const phone = phoneRaw ? normalizePKPhone(phoneRaw) : null;
   if (!phone && !externalId) fail(phoneRaw ? `phone '${phoneRaw}' is not a Pakistani mobile number` : "phone or external_id is required");
-  return { row: r.row, externalId, name: v(r, "name") || null, phone, phoneRaw };
+  const balRaw = v(r, "khata_balance_rs");
+  const khataBalance = balRaw ? rupeesOf(balRaw) : null;
+  if (balRaw && (khataBalance === null || khataBalance < 0)) fail(`khata balance '${balRaw}' is not a rupee amount`);
+  const consentRaw = v(r, "refill_consent");
+  let refillConsent: boolean | null = null;
+  if (consentRaw) {
+    if (YES.test(consentRaw)) refillConsent = true;
+    else if (NO.test(consentRaw)) refillConsent = false;
+    else fail(`refill consent '${consentRaw}' should be yes or no`);
+  }
+  return { row: r.row, externalId, name: v(r, "name") || null, phone, phoneRaw, khataBalance, refillConsent };
+}
+
+/**
+ * Optional customer columns: set the khata balance to the imported figure (one adjusting entry)
+ * and record refill consent. Blank cells change nothing. Returns true if anything changed.
+ */
+function applyCustomerExtras(ctx: AppContext, customerId: number, c: CustomerRec): boolean {
+  let changed = false;
+  if (c.khataBalance !== null) {
+    const diff = c.khataBalance - khataBalance(ctx, customerId);
+    if (diff !== 0) {
+      ctx.db.prepare("INSERT INTO khata_entry (customer_id, kind, amount, method, note, created_at) VALUES (?,?,?,?,?,?)")
+        .run(customerId, diff > 0 ? "debit" : "credit", Math.abs(diff), diff > 0 ? null : "import", "Balance set by POS import", nowIso(ctx));
+      changed = true;
+    }
+  }
+  if (c.refillConsent !== null && hasConsent(ctx, customerId, "refill_reminders") !== c.refillConsent) {
+    recordConsent(ctx, customerId, "refill_reminders", c.refillConsent, "pos_import");
+    changed = true;
+  }
+  return changed;
 }
 
 export interface StockRec {
@@ -471,6 +512,7 @@ function importCustomers(ctx: AppContext, sourceId: number, recs: RawRecord[], t
           if (!c.phone) fail(c.phoneRaw ? `phone '${c.phoneRaw}' is not a Pakistani mobile number` : "new customer needs a phone number");
           const { id } = upsertCustomer(ctx, { name: c.name ?? c.phone!, phone: c.phone! });
           if (c.externalId) setCustomerExternal(ctx, sourceId, id, c.externalId);
+          applyCustomerExtras(ctx, id, c);
           t.created++;
           return;
         }
@@ -482,6 +524,7 @@ function importCustomers(ctx: AppContext, sourceId: number, recs: RawRecord[], t
           changed = true;
         }
         if (c.externalId && cur.external_id === null && setCustomerExternal(ctx, sourceId, cur.id, c.externalId)) changed = true;
+        if (applyCustomerExtras(ctx, cur.id, c)) changed = true;
         if (changed) t.updated++; else t.skipped++;
       });
     } catch (e) {

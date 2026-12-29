@@ -226,14 +226,15 @@ async function handleTextOrder(ctx: AppContext, customer: CustomerRow, parsed: P
   if (!mapped.some((m) => m.medicine || (m.p.unit && m.p.qtyGiven))) return false;
   const orderId = Number(ctx.db.prepare("INSERT INTO orders (customer_id, source, status, created_at) VALUES (?, 'whatsapp_text', 'draft', ?)")
     .run(customer.id, ctx.now().toISOString()).lastInsertRowid);
-  const ins = ctx.db.prepare("INSERT INTO order_line (order_id, raw_text, medicine_id, qty_units, note) VALUES (?,?,?,?,?)");
+  const ins = ctx.db.prepare("INSERT INTO order_line (order_id, raw_text, medicine_id, qty_units, note, qty_unit) VALUES (?,?,?,?,?,?)");
   for (const m of mapped) {
     if (m.medicine) {
-      ins.run(orderId, m.p.raw, m.medicine.id, toUnits(m.medicine, m.p.qty, m.p.unit ?? defaultUnit(m.medicine)),
-        m.p.unit ? null : `assumed unit: ${defaultUnit(m.medicine)}`);
+      const unit = m.p.unit ?? defaultUnit(m.medicine);
+      ins.run(orderId, m.p.raw, m.medicine.id, toUnits(m.medicine, m.p.qty, unit),
+        m.p.unit ? null : `assumed unit: ${defaultUnit(m.medicine)}`, unit);
     } else {
       const detail = `${m.p.name} x${m.p.qty} ${m.p.unit ?? ""}`.trim() + (m.candidates.length ? ` (maybe: ${m.candidates.slice(0, 5).join(", ")})` : "");
-      ins.run(orderId, m.p.raw, null, m.p.unit === "unit" ? m.p.qty : null, withState("unmapped", detail));
+      ins.run(orderId, m.p.raw, null, m.p.unit === "unit" ? m.p.qty : null, withState("unmapped", detail), m.p.unit ?? null);
     }
   }
   await evaluateOrder(ctx, orderId, lang, out);
@@ -318,7 +319,7 @@ async function sendBill(ctx: AppContext, orderId: number, lang: Lang, out: Outbo
   for (const l of getLines(ctx, orderId).filter(isActive)) {
     const m = getMedicine(ctx, l.medicine_id!)!;
     ctx.db.prepare("UPDATE order_line SET unit_price = ? WHERE id = ?").run(m.retail_price_per_unit, l.id);
-    billLines.push({ medicine: m, qtyUnits: l.qty_units!, lineTotal: m.retail_price_per_unit * l.qty_units! });
+    billLines.push({ medicine: m, qtyUnits: l.qty_units!, lineTotal: m.retail_price_per_unit * l.qty_units!, asked: (l as { qty_unit?: string | null }).qty_unit as BillLine["asked"] });
   }
   const total = billLines.reduce((a, l) => a + l.lineTotal, 0);
   ctx.db.prepare("UPDATE orders SET total = ?, status = 'priced_sent' WHERE id = ?").run(total, orderId);

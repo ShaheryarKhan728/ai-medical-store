@@ -7,3 +7,5 @@ coverage/
 .claude/
 rx-bench-data/fonts/
 server/scripts/rx-bench-data/fonts/
+*.db-shm
+*.db-wal

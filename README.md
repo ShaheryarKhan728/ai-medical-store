@@ -24,46 +24,78 @@ screen" on the phone); `npm run test:web` runs the dashboard tests.
 
 ## Run it on your own PC (Windows, no GPU)
 
-Works on a normal Windows 10/11 PC (16 GB RAM is plenty; no graphics card needed). macOS and Linux
-are the same, using Terminal instead of PowerShell.
+This runs on a normal Windows 10/11 PC. 16 GB of RAM is plenty and you don't need a graphics card or
+any model download. Use **PowerShell** for the commands.
 
-1. Install **Node.js 22 LTS or newer** from https://nodejs.org (the database uses `node:sqlite`,
-   which needs Node 22.5+) and **Git** from https://git-scm.com. Open a new PowerShell window and
-   check: `node -v` should print v22.5 or higher.
-2. Get the code and install:
-   ```powershell
-   git clone <repo url> ai-medical-store
-   cd ai-medical-store
-   git checkout develop
-   npm install
-   npm run seed
-   copy .env.example .env
+### 1. Install two programs (once)
+- **Node.js 22 LTS or newer** from https://nodejs.org: download the Windows installer (.msi) and keep
+  the default options. The database uses Node's built-in SQLite, which needs Node 22.5+.
+- **Git** from https://git-scm.com/download/win, with the default options.
+
+Close and reopen PowerShell, then check: `node -v` should print `v22.5` or higher.
+
+### 2. Get the code and the demo data (once)
+```powershell
+git clone https://github.com/ShaheryarKhan728/ai-medical-store.git
+cd ai-medical-store
+git checkout develop
+npm install
+npm run seed
+copy .env.example .env
+```
+If the repository is private, Git opens a GitHub sign-in window the first time. `npm run seed`
+creates a demo store, "Shifa Medical Store, Lahore", with medicines, batches and customers.
+
+### 3. Prescription reading with Gemini (testing)
+1. Get a free API key: sign in at https://aistudio.google.com with a Google account and click
+   **Get API key → Create API key**.
+2. Open `.env` in Notepad (`notepad .env`) and add these two lines at the end, with your key:
    ```
-   `.env.example` already sets `MESSAGING=simulator`, so WhatsApp runs inside the app.
-3. Start it: `npm run dev`, then open http://localhost:5173 in your browser. Keep the PowerShell
-   window open; Ctrl+C stops it.
-4. Try the WhatsApp bot on the **Chats** page simulator: send messages like `Panadol 2 patte`,
-   `haan`, or a photo of a test prescription. Orders appear on the **Orders** page for the
-   pharmacist to approve.
-5. Optional, prescription reading (the pharmacist still approves every line), pick one:
-   - **GLM-OCR on your PC (recommended, private):** install [Ollama for Windows](https://ollama.com/download),
-     then in PowerShell run `ollama pull glm-ocr:q8_0` (check the exact tag with `ollama list` or
-     the Ollama library page; `glm-ocr` and `glm-ocr:bf16` also exist). In `.env` set
-     `RX_MODEL_URL=http://localhost:11434/v1` and restart `npm run dev`. Expect roughly 10–60 s per
-     photo on a CPU and about 2–3 GB of RAM for the model.
-   - **Gemini (free key, testing only):** `RX_PROVIDER=gemini` and `GEMINI_API_KEY=...` in `.env`.
-     Use **test images only, never real patient prescriptions**: Google may use free-tier data to
-     improve its products.
-   - **Off:** `RX_PROVIDER=none` (or leave it unset): photos go straight to the pharmacist.
+   RX_PROVIDER=gemini
+   GEMINI_API_KEY=paste-your-key-here
+   ```
+3. Save the file. The key stays on your PC: `.env` is never committed to Git.
 
-Troubleshooting:
-- *Port already in use* (3000 or 5173): close the other program or the old PowerShell window, or set
-  `PORT=3001` in `.env` (then also change the proxy target in `web/vite.config.ts`).
-- *`node:sqlite` not found / syntax errors*: your Node is too old; install Node 22 LTS and open a
-  new window.
-- *Start again with fresh demo data*: stop the app, delete `server/ams.db`, run `npm run seed`.
-- *Prescription photos are not read*: check the server log line `prescription reading` and run
-  `ollama list`; the first photo after starting Ollama is slower while the model loads.
+**Test images only.** Google may use free-tier data to improve its products, so never send real
+patients' prescriptions through a free key. Use the sample prescriptions in
+`server\scripts\rx-bench-data\synthetic\` (`rx-001.jpg` … `rx-036.jpg`, all fictional). Whatever reads
+the photo, the pharmacist approves every line before a price goes out. To skip AI reading, set
+`RX_PROVIDER=none` instead: photos then go straight to the pharmacist.
+
+### 4. Start it
+```powershell
+npm run dev
+```
+Open **http://localhost:5173** in Chrome or Edge. Keep the PowerShell window open while you use
+it; **Ctrl+C** stops it. Next time, just `cd ai-medical-store` and `npm run dev`.
+
+### 5. What to try
+- **Chats → WhatsApp simulator**: send `Assalam o alaikum`, then `Panadol 2 patte aur do dabbi ORS`.
+  Answer `1` (delivery), an address, then `2` (JazzCash) to see the bill and the OTP. Send
+  `Norvasc 5 ka 1 patta` to see the prescription request, then attach `rx-002.jpg` from the
+  samples folder.
+- **Orders**: approve the prescription lines as the pharmacist (Ph. Sana Tariq).
+- **Counter**: make a sale, e.g. Norvasc 5, 1 dabba, with "Roz ki dawai" 1 per day, for customer
+  0300-1234567.
+- **Aaj**: press "Run today's list" to see refill reminders and the WhatsApp buttons.
+- **Expiry, Stock, Khata, Reports**: demo data is already there.
+- **POS link**: download the Excel template, fill a few rows, and upload it.
+- **On your phone** (same Wi-Fi): run `npm run dev -- --host` and open `http://<your-PC-IP>:5173`.
+  You can install it from the browser menu ("Add to Home screen").
+
+### Troubleshooting
+- *Port already in use* (3000 or 5173): close the old PowerShell window or the other program, or set
+  `PORT=3001` in `.env` and change the proxy target in `web/vite.config.ts` to match.
+- *`node:sqlite` not found or syntax errors*: Node is too old. Install Node 22 LTS and open a new window.
+- *Fresh demo data*: stop the app, delete `server\ams.db`, then run `npm run seed`.
+- *Prescription photos are not read*: open http://localhost:3000/api/whatsapp/rx/config. It should show
+  `"provider":"gemini"`. Check the key in `.env` and restart `npm run dev`.
+
+### Later: read prescriptions on your own PC, with no Gemini and no internet
+This is free and private: images never leave the PC. Install [Ollama for Windows](https://ollama.com/download),
+run `ollama pull glm-ocr:q8_0` (a 1.6 GB download), and in `.env` replace the Gemini lines with
+`RX_PROVIDER=ocr` and `RX_MODEL_URL=http://localhost:11434/v1`. Measured on a 4-core CPU with no GPU:
+about 30 s per photo and about 2–3 GB of RAM. Accuracy is in `server/scripts/rx-bench-data/results/RESULTS.md`.
 
 ## Prescription reading
 
