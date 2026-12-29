@@ -1,1 +1,17 @@
-# ai-medical-store
+# AI Medical Store
+
+WhatsApp-first software for Pakistani medical stores: refill reminders, expiry radar, POS with
+khata and JazzCash/Easypaisa, a WhatsApp ordering bot in Roman Urdu/Urdu/English that reads
+prescriptions with AI (pharmacist approves every line), and an owner dashboard.
+
+- Plan: [docs/PLAN.md](docs/PLAN.md) · API contract: [docs/API.md](docs/API.md)
+- Research: [docs/research/reel-product-and-competitors.md](docs/research/reel-product-and-competitors.md)
+
+## Run
+
+```bash
+npm install
+npm run seed      # creates server/ams.db with a demo Lahore store
+npm run dev       # API on http://localhost:3000
+npm test
+```
