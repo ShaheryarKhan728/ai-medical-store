@@ -42,12 +42,39 @@ shape of endpoints listed here without updating this file.
 - `GET /pos/khata/:customerId/reminder` → `{text, link}` incl. JazzCash/Easypaisa payment note from store settings
 
 ## WhatsApp & orders — `/whatsapp` (feature/whatsapp-ai-bot)
-- `GET /whatsapp/webhook` (Meta verify) · `POST /whatsapp/webhook` (Meta Cloud API payload)
-- `POST /whatsapp/simulate {from, text?, imageBase64?, mediaType?}` → `{replies: string[]}` (local simulator)
-- `GET /whatsapp/conversations` · `GET /whatsapp/conversations/:phone`
-- `GET /whatsapp/orders?status=` · `GET /whatsapp/orders/:id`
-- `POST /whatsapp/orders/:id/lines/:lineId {medicineId?, qtyUnits?, approved?}` · `POST /whatsapp/orders/:id/approve {pharmacistId}` → prices and sends bill · `POST /whatsapp/orders/:id/fulfil {paymentMethod}` → creates POS sale
-- Intents understood in Roman Urdu / Urdu / English: yes (haan, ji, han, ہاں, yes, bhej do), no, STOP / band, START, order text ("Panadol 2 patte", "norvasc ka 1 dabba"), prescription image, address, pickup/delivery, payment choice
+Messaging adapter is chosen from env in `server/src/index.ts`: Cloud API when `WA_TOKEN` + `WA_PHONE_NUMBER_ID`
+are set, `MESSAGING=simulator` for demos, otherwise click-to-chat. Prescription reading (Claude `claude-opus-5-6`)
+is on only when `ANTHROPIC_API_KEY` is set; without it Rx photos go to the pharmacist unread.
+
+- `GET /whatsapp/webhook` (Meta verify: `hub.mode`, `hub.verify_token` = `WA_VERIFY_TOKEN`, echoes `hub.challenge`; 403 otherwise)
+- `POST /whatsapp/webhook` (Meta Cloud API payload: text, image, interactive button replies) → always `{ok:true}`; repeated message ids are ignored
+- `POST /whatsapp/simulate {from, text?, imageBase64?, mediaType?, profileName?}` → `{replies: string[]}` (local simulator; `imageBase64` may be a `data:` URI; `mediaType` jpeg/png/gif/webp)
+- `GET /whatsapp/conversations` → `[{phone, customerId, customerName, messages, lastAt, lastText, lastDirection}]`
+- `GET /whatsapp/conversations/:phone` → `{phone, customer, messages:[{id, direction, kind, body, mediaUrl, providerId, createdAt}]}`
+- `GET /whatsapp/orders?status=` → `[{id, customerId, customerName, phone, source, status, fulfilment, paymentMethod, total, createdAt, lineCount, hasRx}]`
+- `GET /whatsapp/orders/:id` → `{id, customerId, customerName, phone, address, source, status, fulfilment, paymentMethod, rxImageUrl, ai, reviewedBy, reminderId, total, deliveryOtp, createdAt, lines:[{id, rawText, medicineId, brandName, salt, rxOnly, qtyUnits, unitPrice, lineTotal, stockUnits, substituteForMedicineId, substituteForBrand, approved, state, note, active}]}`
+  - line `state`: `null` | `unmapped` | `substitute_offered` | `substitute_accepted` | `rx` | `out_of_stock` / `removed` (inactive)
+- `POST /whatsapp/orders/:id/lines {medicineId, qtyUnits, rawText?}` → `201 {id}` (pharmacist adds a line, e.g. from an unread Rx photo)
+- `POST /whatsapp/orders/:id/lines/:lineId {medicineId?, qtyUnits?, approved?, remove?}` → order detail. Changing the medicine resets `approved`; `qtyUnits: 0` or `remove: true` drops the line. Only while status is draft / needs_review / approved (else 409).
+- `POST /whatsapp/orders/:id/approve {pharmacistId}` → `{order, replies}`. Staff must be `pharmacist` or `owner` (403). 409 if any active line is unmapped, has no quantity, is short of stock, or is Rx-only (or from a prescription photo) and not yet approved line by line. Prices the lines, sends the bill, status → `priced_sent`, `reviewedBy` set.
+- `POST /whatsapp/orders/:id/cancel {notifyCustomer?=true}` → order detail
+- `POST /whatsapp/orders/:id/fulfil {paymentMethod?, pharmacistId?, staffId?}` → `{saleId, total, order, replies}`. Creates the POS sale (channel `whatsapp`, `orderId`, `pharmacistId` = body or reviewer, `reminderId` for refill orders → reminder `converted`; refill orders re-date the plan). `paymentMethod` defaults to the customer's choice. Order must be approved / priced_sent / confirmed.
+
+Order statuses: `draft` (refill basket, or waiting for the customer to accept a substitute) → `needs_review` (any Rx-only,
+unmapped or prescription line: pharmacist queue) → `approved` → `priced_sent` (bill sent, asking pickup/delivery, address,
+payment) → `confirmed` (4-digit `deliveryOtp` sent with a tracking note) → `fulfilled`; or `cancelled`.
+
+Conversation flow:
+- Text order ("Panadol 2 patte, norvasc ka 1 dabba aur 2 strip risek"): lines mapped by brand (salt only if one brand has it); no unit → strips for tablets/capsules.
+  OTC + in stock → bill at once: `• 2 patte × Panadol 500mg — Rs 50`, `Kul raqam: Rs 50`, then pickup/delivery
+  (Cloud API: reply buttons; otherwise numbered options `1 Ghar delivery / 2 Store se pickup`), address if needed,
+  payment (`1 Cash on delivery / 2 JazzCash / 3 Easypaisa`, or buttons), confirmation with OTP.
+- Out of stock: `demand_miss` logged; same-salt substitute offered with its price and saving ("Rs 6 sasti"), "Alternative bhej dein?" — haan accepts, nahi drops it.
+- Rx-only by text: customer is told a nuskha is needed and asked for a photo; order goes to the pharmacist queue; the photo is attached to that order.
+- Prescription photo: Claude drafts lines (name, strength, dosage, duration → qty) into a `needs_review` order; nothing is priced until a pharmacist approves every line.
+- Refill reply to a sent reminder (within 7 days): haan → draft order of the due plans' last baskets (Rx-only → pharmacist queue), nahi → reminder `replied`. STOP / band / بند → consent withdrawn (`whatsapp_stop`) for all reminder purposes; START → refill consent back (`whatsapp_start`).
+- Replies use the language of the customer's latest message (Urdu script / Roman Urdu / English), else their stored language.
+- Intents understood in Roman Urdu / Urdu / English: yes (haan, ji, han, jee, ji haan, ہاں, جی, yes, ok, bhej do, bhej dein), no (nahi, nahin, no, نہیں), STOP / band / بند, START, greetings, order text with units (patta/patte/strip, dabba/dabbi/box/packet, goli/tablet/tab) and number words (ek/aik, do, teen, char, panch, chhe, saat, aath, nau, das), prescription image, address, pickup/delivery, payment choice (cash/COD, JazzCash, Easypaisa)
 
 ## Reports — `/reports` (feature/web-dashboard owns the UI; endpoints built on develop after merges)
 - `GET /reports/summary?from=&to=` → `{salesByChannel, refillRevenue, returnRate, remindersSent, replies, outOfStockDemand[], expiringStockValue, khataOutstanding}`
