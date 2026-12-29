@@ -1,6 +1,7 @@
 # Demo video
 
-`ai-medical-store-demo.mp4`: a 2-minute walkthrough, recorded with Playwright on the seeded demo store
+`ai-medical-store-demo.mp4`: a 4-minute walkthrough with an **Urdu voiceover** (free Microsoft neural voice
+ur-PK-AsadNeural via edge-tts), recorded with Playwright on the seeded demo store
 ("Shifa Medical Store, Lahore"). All customers, doctors and prescriptions in it are fictional.
 
 What it shows:
@@ -11,6 +12,9 @@ What it shows:
 - The expiry radar, stock, khata, the POS link (Excel upload), reports and settings.
 - The phone view.
 
-Re-record it: start the app (`npm run dev`, fresh `npm run seed`), then run
-`node scripts/demo-video/record.mjs --out docs/demo`. This needs Playwright (`npm run e2e` setup); ffmpeg is
+Customer scenes are shown from the customer's side, in the WhatsApp-style phone view (`/chats?view=customer`).
+
+Re-record it: start the app (`npm run dev`, fresh `npm run seed`), make the voice clips with
+`scripts/demo-video/make-narration.sh` (`pip install edge-tts`; script text in `narration.ur.json`), then run
+`node scripts/demo-video/record.mjs --out docs/demo --narration scripts/demo-video/.narration`. This needs Playwright (`npm run e2e` setup); ffmpeg is
 optional and turns the recording into one MP4.
