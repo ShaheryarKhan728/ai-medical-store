@@ -10,7 +10,7 @@ import { findCustomerByPhone, hasConsent, upsertCustomer } from "../core.js";
 import {
   getMedicine, parseCsv, parseExpiry, parseRupees, searchMedicines, searchTokens, toUnits, type MedicineRow,
 } from "../inventory/service.js";
-import { upsertPlanFromSale } from "../refills/service.js";
+import { listPlans, upsertPlanFromSale, type RefillPlan } from "../refills/service.js";
 import {
   FIELDS, IMPORT_KINDS, POS_SYSTEMS, REQUIRED, detectMapping, isChronicSalt, mapPaymentMethod, mapUnit, presetInfo,
   type CustomMapping, type DetectedMapping, type ImportKind, type PaymentMethod, type PosSystem,
@@ -530,8 +530,8 @@ function updateRefills(ctx: AppContext, customerId: number, saleId: number, sale
   if (!lines.length) return;
   if (!hasConsent(ctx, customerId, "refill_reminders")) {
     // count invoices that would have enrolled (chronic salt or existing plan) but the customer hasn't consented
-    const planSt = ctx.db.prepare("SELECT 1 FROM refill_plan WHERE customer_id = ? AND medicine_id = ?");
-    if (lines.some((l) => isChronicSalt(l.medicine.salt) || planSt.get(customerId, l.medicine.id))) {
+    const planned = new Set(listPlans(ctx, { customerId }).map((p) => p.medicineId));
+    if (lines.some((l) => isChronicSalt(l.medicine.salt) || planned.has(l.medicine.id))) {
       (t.details.refillSkippedNoConsent as number) += 1;
     }
     return;
@@ -541,13 +541,12 @@ function updateRefills(ctx: AppContext, customerId: number, saleId: number, sale
     const cur = perMed.get(l.medicine.id);
     if (cur) cur.qty += l.qtyUnits; else perMed.set(l.medicine.id, { m: l.medicine, qty: l.qtyUnits });
   }
+  const plans = new Map<number, RefillPlan>(listPlans(ctx, { customerId }).map((p) => [p.medicineId, p]));
   for (const { m, qty } of perMed.values()) {
-    // Read-only look at the existing plan (refills/service has no getter yet) for its dose and last purchase.
-    const plan = ctx.db.prepare("SELECT dose_per_day, last_purchase_date FROM refill_plan WHERE customer_id = ? AND medicine_id = ?")
-      .get(customerId, m.id) as { dose_per_day: number; last_purchase_date: string } | undefined;
+    const plan = plans.get(m.id);
     if (!plan && !isChronicSalt(m.salt)) continue;
-    if (plan && plan.last_purchase_date > saleDate) continue; // an older invoice imported late must not rewind the plan
-    upsertPlanFromSale(ctx, { customerId, medicineId: m.id, qtyUnits: qty, dosePerDay: plan?.dose_per_day ?? 1, saleId, saleDate });
+    if (plan && plan.lastPurchaseDate > saleDate) continue; // an older invoice imported late must not rewind the plan
+    upsertPlanFromSale(ctx, { customerId, medicineId: m.id, qtyUnits: qty, dosePerDay: plan?.dosePerDay ?? 1, saleId, saleDate });
     (t.details.refillPlansUpdated as number) += 1;
   }
 }

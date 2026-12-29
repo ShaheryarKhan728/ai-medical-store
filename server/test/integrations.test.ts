@@ -649,7 +649,7 @@ describe("schema migration", () => {
     // The schema as it was before M6: no M6 columns, no M6 tables.
     const old = full.split("-- ---------- Integration with an existing POS (M6)")[0]!
       .split("\n").filter((l) => !/-- M6/.test(l)).join("\n")
-      .replace("easypaisa_number TEXT,", "easypaisa_number TEXT");
+      .replace(/,(\s*(?:--[^\n]*)?)\n\);/g, "$1\n);");
     const dir = mkdtempSync(join(tmpdir(), "ams-m6-"));
     try {
       const file = join(dir, "old.db");

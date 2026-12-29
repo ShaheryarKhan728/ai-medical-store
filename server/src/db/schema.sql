@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS store (
   default_language TEXT NOT NULL DEFAULT 'roman_ur' CHECK (default_language IN ('roman_ur','ur','en')),
   jazzcash_number TEXT,           -- E.164 mobile wallet for khata payments (M3), shown in khata reminders
   easypaisa_number TEXT,          -- E.164 mobile wallet for khata payments (M3)
+  -- 1 (default, owner's choice) = refill reminders name the medicine, DawaDesk style; 0 = never named
+  reminder_names_medicine INTEGER NOT NULL DEFAULT 1 CHECK (reminder_names_medicine IN (0,1)),
   pos_mode TEXT NOT NULL DEFAULT 'builtin' CHECK (pos_mode IN ('builtin','external')) -- M6: 'external' = store keeps its own POS
 );
 
@@ -179,6 +181,7 @@ CREATE TABLE IF NOT EXISTS orders (
   reviewed_by INTEGER REFERENCES staff(id),
   reminder_id INTEGER REFERENCES reminder(id),
   total INTEGER NOT NULL DEFAULT 0,
+  delivery_otp TEXT,               -- 4-digit code given to the customer on confirmation (delivery / pickup handover)
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
