@@ -19,7 +19,7 @@ No existing medical-store code was in this repo, so it is built from scratch.
 | M1 | Refill reminders | F2, F3 | Chronic sale capture with dose/day → run-out date; daily 09:00 (Asia/Karachi) due list at −3/−1/+2 days; reminder text in Roman Urdu / Urdu / English, naming the medicine by default (setting); click-to-chat `wa.me` link (zero cost) + "Bheja" / "Wapas aaya" tracking; consent + STOP opt-out |
 | M2 | Inventory & expiry radar | F5 | Medicines with salt/formula, batch + expiry per purchase, FEFO picking, 90/60/30-day alerts, CSV import, same-salt substitutes, low-stock reorder list |
 | M3 | POS & khata | F2 | Counter bill by tablet/strip/box, FEFO batch deduction, payment by cash / card / JazzCash / Easypaisa / khata, receipt text for WhatsApp, khata ledger + reminder with payment note, auto-enrol chronic lines into refills |
-| M4 | WhatsApp bot + AI Rx | F3 step 4, F4 | Inbound message handling (Cloud API webhook + local simulator), Roman Urdu/Urdu/English intent parsing ("haan", "2 patte", "STOP"), refill "Haan" → draft order, prescription photo → Claude extracts lines → mapped to stock → **pharmacist approval queue** (Rx-only never auto-sold) → priced bill |
+| M4 | WhatsApp bot + AI Rx | F3 step 4, F4 | Inbound message handling (Cloud API webhook + local simulator), Roman Urdu/Urdu/English intent parsing ("haan", "2 patte", "STOP"), refill "Haan" → draft order, prescription photo → open-source vision model extracts lines → mapped to stock → **pharmacist approval queue** (Rx-only never auto-sold) → priced bill |
 | M5 | Owner dashboard (web) | F6 | React UI: today's refill list with WhatsApp buttons, expiry radar, POS screen, orders/approval queue, khata, reports (refill revenue, return rate, out-of-stock demand, expiring stock value, khata outstanding) |
 
 ### 2a. Refinements from DawaDesk's public page (`docs/research/dawadesk-public-pages.md`)
@@ -70,9 +70,13 @@ distributor ordering over WhatsApp.
   `wa.me` links, default, free), `cloudApi` (Meta WhatsApp Cloud API, opt-in by env vars),
   `simulator` (in-memory, for tests and demo). Pakistan utility templates cost $0.015 each, so
   reminders default to click-to-chat and replies are handled inside the free 24-hour window.
-- **AI:** Anthropic TypeScript SDK (`@anthropic-ai/sdk`), model `claude-opus-5-6`, structured
-  output for prescription extraction. Behind an `RxExtractor` interface with a deterministic
-  fake for tests; the app runs without an API key (AI features show "not configured").
+- **AI (owner decision 2026-12-29: open-source, no paid API):** prescription reading uses a
+  self-hosted open-source vision-language model behind the `RxExtractor` interface. Default
+  **Qwen2.5-VL 7B** (Apache-2.0) served by **Ollama**; any OpenAI-compatible server works (vLLM,
+  llama.cpp, LM Studio), switched with `RX_MODEL_URL` / `RX_MODEL`. Output is a JSON schema the
+  server enforces. The model only drafts lines; the pharmacist approves every line, as before.
+  There's a deterministic fake for tests. Without a model server, Rx photos go straight to the
+  pharmacist. Images never leave the store's own server.
 - **Time:** all scheduling in `Asia/Karachi`; dates stored as ISO `YYYY-MM-DD`.
 - **Money:** integer paisa (PKR × 100) in the DB.
 - **Safety rules (from research §6):** AI never dispenses Rx-only items without a pharmacist
@@ -106,8 +110,9 @@ distributor ordering over WhatsApp.
    (~$15 per 1,000 reminders in Pakistan) to send automatically.
 3. **Medicine database:** source of a licensed Pakistani medicine list (PharNix/SellyPOS ship
    18–28k items); MVP ships a small seed list + CSV import.
-4. **Anthropic API key** for prescription reading, and acceptance of 30-day data retention for
-   prescription images (Claude Opus 5.6 requirement).
+4. ~~Anthropic API key~~ Decided 2026-12-29: open-source model, self-hosted. Still to choose: where it runs
+   (a GPU PC at the store or office, or a rented GPU server; CPU-only works but takes 30–90 s per photo)
+   and which model size (Qwen2.5-VL 7B default; 32B reads handwriting better but needs ~24 GB GPU).
 5. Re-check current Punjab/Sindh/ICT e-pharmacy rules before taking online orders.
 6. ~~Name the medicine in refill reminders?~~ Decided 2026-12-29: yes, by default (setting can turn it off).
 7. ~~Which POS first?~~ Decided 2026-12-29: none in particular. Excel upload in our template + push API; no Windows app.

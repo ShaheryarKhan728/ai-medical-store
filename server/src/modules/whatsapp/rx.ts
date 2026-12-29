@@ -2,8 +2,6 @@
  * Prescription (nuskha) reading. The extractor only drafts lines: every Rx order goes to the
  * pharmacist queue and nothing is priced or sold until a pharmacist approves each line.
  */
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 
 export type RxMediaType = "image/jpeg" | "image/png" | "image/gif" | "image/webp";
@@ -36,9 +34,15 @@ export class FakeRxExtractor implements RxExtractor {
   }
 }
 
-// ---------------------------------------------------------------- Claude implementation
+// ---------------------------------------------------------------- Open-source vision model
 
-export const RX_MODEL = "claude-opus-5-6";
+/**
+ * Default model: Qwen2.5-VL 7B (Apache-2.0), self-hosted. Any vision model served behind an
+ * OpenAI-compatible /chat/completions endpoint works: Ollama (http://localhost:11434/v1),
+ * vLLM, llama.cpp server or LM Studio. Nothing is sent to a paid API.
+ */
+export const RX_DEFAULT_MODEL = "qwen2.5vl:7b";
+export const RX_DEFAULT_URL = "http://localhost:11434/v1";
 
 /** Output schema. Nullable rather than optional so every key is always present. */
 export const RxOutputSchema = z.object({
@@ -69,13 +73,6 @@ Rules:
 - If the image is not a prescription, set is_prescription to false and return no lines.
 - notes: anything the pharmacist should double-check (e.g. "second line partly cut off"), or null.`;
 
-export interface ClaudeRxOptions {
-  /** Defaults to an SDK client using ANTHROPIC_API_KEY from the environment. */
-  client?: Anthropic;
-  model?: string;
-  effort?: "low" | "medium" | "high" | "xhigh" | "max";
-}
-
 export function toRxResult(out: RxOutput): RxResult {
   const notes = [out.notes, out.is_prescription ? null : "Image does not look like a prescription."]
     .filter((x): x is string => !!x);
@@ -93,57 +90,100 @@ export function toRxResult(out: RxOutput): RxResult {
   };
 }
 
-/** Reads a prescription image with Claude using structured output (JSON schema). */
-export class ClaudeRxExtractor implements RxExtractor {
-  private client: Anthropic;
-  private model: string;
-  private effort: NonNullable<ClaudeRxOptions["effort"]>;
+export interface OpenSourceRxOptions {
+  /** Base URL of an OpenAI-compatible server, e.g. http://localhost:11434/v1 (Ollama). */
+  baseUrl?: string;
+  model?: string;
+  /** Only if the self-hosted server is behind a key (vLLM --api-key, a reverse proxy). */
+  apiKey?: string;
+  timeoutMs?: number;
+  fetch?: typeof fetch;
+}
 
-  constructor(opts: ClaudeRxOptions = {}) {
-    this.client = opts.client ?? new Anthropic();
-    this.model = opts.model ?? RX_MODEL;
-    // Thinking is always on for this model; depth is set with effort (default would be medium).
-    this.effort = opts.effort ?? "medium";
+/** JSON schema sent as response_format so the server constrains the output (Ollama, vLLM, llama.cpp). */
+export const RX_JSON_SCHEMA = z.toJSONSchema(RxOutputSchema);
+
+/** Pull the JSON object out of a reply that may be wrapped in a ```json fence or prose. */
+export function extractJson(text: string): unknown {
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
+  const body = fenced ? fenced[1]! : text;
+  const start = body.indexOf("{");
+  const end = body.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("no JSON object in reply");
+  return JSON.parse(body.slice(start, end + 1));
+}
+
+/** Reads a prescription image with a self-hosted open-source vision-language model. */
+export class OpenSourceRxExtractor implements RxExtractor {
+  readonly baseUrl: string;
+  readonly model: string;
+  private apiKey?: string;
+  private timeoutMs: number;
+  private fetchImpl: typeof fetch;
+
+  constructor(opts: OpenSourceRxOptions = {}) {
+    this.baseUrl = (opts.baseUrl ?? RX_DEFAULT_URL).replace(/\/+$/, "");
+    this.model = opts.model ?? RX_DEFAULT_MODEL;
+    this.apiKey = opts.apiKey;
+    // Small models on CPU can take a while per image; the pharmacist reviews afterwards anyway.
+    this.timeoutMs = opts.timeoutMs ?? 120_000;
+    this.fetchImpl = opts.fetch ?? fetch;
   }
 
   async extract(image: RxImage): Promise<RxResult> {
-    let response;
-    try {
-      response = await this.client.beta.messages.parse({
-        model: this.model,
-        max_tokens: 16000,
-        // Server-side refusal fallback: a policy decline is re-run on the server's default fallback model.
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-        system: SYSTEM_PROMPT,
-        messages: [{
+    const body = {
+      model: this.model,
+      temperature: 0,
+      max_tokens: 2000,
+      response_format: { type: "json_schema", json_schema: { name: "prescription", strict: true, schema: RX_JSON_SCHEMA } },
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT + "\n\nReply with one JSON object only, matching the schema." },
+        {
           role: "user",
           content: [
-            { type: "image", source: { type: "base64", media_type: image.mediaType, data: image.base64 } },
+            { type: "image_url", image_url: { url: `data:${image.mediaType};base64,${image.base64}` } },
             { type: "text", text: "Extract the medicines from this prescription." },
           ],
-        }],
-        output_config: { effort: this.effort, format: betaZodOutputFormat(RxOutputSchema) },
+        },
+      ],
+    };
+    let res: Response;
+    try {
+      res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...(this.apiKey ? { authorization: `Bearer ${this.apiKey}` } : {}) },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (err) {
-      // parse() throws on cut-off or invalid JSON as well as on API errors.
-      if (err instanceof Anthropic.APIError) throw new RxExtractionError("api", `Claude API error ${err.status}: ${err.message}`);
+      throw new RxExtractionError("api", `vision model unreachable at ${this.baseUrl}: ${(err as Error).message}`);
+    }
+    if (!res.ok) throw new RxExtractionError("api", `vision model error ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const data = (await res.json()) as { choices?: { message?: { content?: string | null }; finish_reason?: string }[] };
+    const choice = data.choices?.[0];
+    const text = choice?.message?.content;
+    if (!text) throw new RxExtractionError("no_output", "empty reply");
+    if (choice?.finish_reason === "length") throw new RxExtractionError("incomplete", "reply cut off (max_tokens)");
+    let parsed: RxOutput;
+    try {
+      parsed = RxOutputSchema.parse(extractJson(text));
+    } catch (err) {
       throw new RxExtractionError("incomplete", `could not read structured output: ${(err as Error).message}`);
     }
-    if (response.stop_reason === "refusal") {
-      const why = response.stop_details && "explanation" in response.stop_details ? response.stop_details.explanation : null;
-      throw new RxExtractionError("refusal", `prescription reading declined${why ? `: ${why}` : ""}`);
-    }
-    if (response.stop_reason !== "end_turn") {
-      // max_tokens, schema_enforcement_failed, ...: discard the output.
-      throw new RxExtractionError("incomplete", `no usable output: ${response.stop_reason}`);
-    }
-    if (!response.parsed_output) throw new RxExtractionError("no_output", "empty reply");
-    return toRxResult(response.parsed_output);
+    return toRxResult(parsed);
   }
 }
 
-/** The real extractor when ANTHROPIC_API_KEY is set, otherwise undefined (Rx goes straight to the pharmacist). */
+/**
+ * The extractor is on when RX_MODEL_URL is set (e.g. http://localhost:11434/v1 for Ollama);
+ * otherwise undefined and every prescription goes straight to the pharmacist.
+ */
 export function rxExtractorFromEnv(env: NodeJS.ProcessEnv = process.env): RxExtractor | undefined {
-  return env.ANTHROPIC_API_KEY ? new ClaudeRxExtractor() : undefined;
+  if (!env.RX_MODEL_URL) return undefined;
+  return new OpenSourceRxExtractor({
+    baseUrl: env.RX_MODEL_URL,
+    model: env.RX_MODEL || RX_DEFAULT_MODEL,
+    apiKey: env.RX_MODEL_API_KEY || undefined,
+    timeoutMs: env.RX_TIMEOUT_MS ? Number(env.RX_TIMEOUT_MS) : undefined,
+  });
 }

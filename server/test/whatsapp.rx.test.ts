@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
-import type Anthropic from "@anthropic-ai/sdk";
 import { makeTestApp } from "./helpers.js";
-import { ClaudeRxExtractor, FakeRxExtractor, RX_MODEL, RxExtractionError, rxExtractorFromEnv, toRxResult, type RxExtractor } from "../src/modules/whatsapp/rx.js";
+import { FakeRxExtractor, OpenSourceRxExtractor, RX_DEFAULT_MODEL, RxExtractionError, extractJson, rxExtractorFromEnv, toRxResult, type RxExtractor } from "../src/modules/whatsapp/rx.js";
 import { searchMedicines, stockUnits } from "../src/modules/inventory/service.js";
 
 const AHMED = "+923001234567";
@@ -108,59 +107,60 @@ describe("whatsapp: prescription photos", () => {
   });
 });
 
-// ---------------------------------------------------------------- Claude extractor (no network)
+// ---------------------------------------------------------------- Open-source extractor (no network)
 
-type ParseArgs = Record<string, unknown>;
-function fakeClient(response: Record<string, unknown> | Error) {
-  const calls: ParseArgs[] = [];
-  const client = {
-    beta: { messages: { parse: async (args: ParseArgs) => { calls.push(args); if (response instanceof Error) throw response; return response; } } },
-  } as unknown as Anthropic;
-  return { client, calls };
-}
 const goodOutput = {
   is_prescription: true,
   lines: [{ name: "Norvasc", strength: "5mg", dosage: "1+0+0", duration_days: 30, qty_units: null, legible: true }],
   notes: null,
 };
+function fakeFetch(reply: { status?: number; body?: unknown; throws?: Error }) {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const f = (async (url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    if (reply.throws) throw reply.throws;
+    return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status ?? 200, headers: { "content-type": "application/json" } });
+  }) as unknown as typeof fetch;
+  return { f, calls };
+}
+const chat = (content: string | null, finish = "stop") => ({ choices: [{ message: { content }, finish_reason: finish }] });
 
-describe("ClaudeRxExtractor", () => {
-  it("sends the image with structured output, effort and server-side fallbacks", async () => {
-    const { client, calls } = fakeClient({ stop_reason: "end_turn", parsed_output: goodOutput, content: [] });
-    const out = await new ClaudeRxExtractor({ client }).extract({ base64: IMG, mediaType: "image/png" });
+describe("OpenSourceRxExtractor", () => {
+  it("posts the image to an OpenAI-compatible server with a JSON schema", async () => {
+    const { f, calls } = fakeFetch({ body: chat(JSON.stringify(goodOutput)) });
+    const out = await new OpenSourceRxExtractor({ baseUrl: "http://gpu-box:11434/v1/", fetch: f }).extract({ base64: IMG, mediaType: "image/png" });
     expect(out).toEqual({ lines: [{ name: "Norvasc", strength: "5mg", dosage: "1+0+0", durationDays: 30, qty: undefined }], notes: undefined });
-    const a = calls[0]!;
-    expect(a.model).toBe(RX_MODEL);
-    expect(RX_MODEL).toBe("claude-opus-5-6");
-    expect(a.betas).toEqual(["server-side-fallback-2026-07-01"]);
-    expect(a.fallbacks).toBe("default");
-    expect(a).not.toHaveProperty("thinking");
-    const oc = a.output_config as { effort: string; format: { type: string; schema: unknown } };
-    expect(oc.effort).toBe("medium");
-    expect(oc.format.type).toBe("json_schema");
-    const msg = (a.messages as { content: { type: string; source?: unknown }[] }[])[0]!;
-    expect(msg.content[0]).toEqual({ type: "image", source: { type: "base64", media_type: "image/png", data: IMG } });
+    expect(calls[0]!.url).toBe("http://gpu-box:11434/v1/chat/completions");
+    const body = JSON.parse(String(calls[0]!.init.body));
+    expect(body.model).toBe(RX_DEFAULT_MODEL);
+    expect(body.temperature).toBe(0);
+    expect(body.response_format.type).toBe("json_schema");
+    expect(body.response_format.json_schema.schema.properties.lines).toBeDefined();
+    expect(body.messages[1].content[0]).toEqual({ type: "image_url", image_url: { url: `data:image/png;base64,${IMG}` } });
+    expect((calls[0]!.init.headers as Record<string, string>).authorization).toBeUndefined();
   });
 
-  it("refusal → RxExtractionError('refusal')", async () => {
-    const { client } = fakeClient({ stop_reason: "refusal", stop_details: { type: "refusal", category: null, explanation: "policy" }, parsed_output: null, content: [] });
-    await expect(new ClaudeRxExtractor({ client }).extract({ base64: IMG, mediaType: "image/png" }))
-      .rejects.toMatchObject({ reason: "refusal" });
+  it("accepts JSON wrapped in a code fence and sends a key only when set", async () => {
+    const { f, calls } = fakeFetch({ body: chat("Here you go:\n```json\n" + JSON.stringify(goodOutput) + "\n```") });
+    const out = await new OpenSourceRxExtractor({ fetch: f, apiKey: "local-key", model: "qwen2.5vl:32b" }).extract({ base64: IMG, mediaType: "image/jpeg" });
+    expect(out.lines[0]!.name).toBe("Norvasc");
+    expect((calls[0]!.init.headers as Record<string, string>).authorization).toBe("Bearer local-key");
+    expect(JSON.parse(String(calls[0]!.init.body)).model).toBe("qwen2.5vl:32b");
   });
 
-  it.each(["max_tokens", "schema_enforcement_failed"])("%s → output discarded", async (stop) => {
-    const { client } = fakeClient({ stop_reason: stop, parsed_output: goodOutput, content: [] });
-    await expect(new ClaudeRxExtractor({ client }).extract({ base64: IMG, mediaType: "image/png" }))
-      .rejects.toMatchObject({ reason: "incomplete" });
+  it("server errors, unreachable server, cut-off, empty and invalid replies become RxExtractionError", async () => {
+    const img = { base64: IMG, mediaType: "image/png" as const };
+    await expect(new OpenSourceRxExtractor({ fetch: fakeFetch({ status: 500, body: { error: "oom" } }).f }).extract(img)).rejects.toMatchObject({ reason: "api" });
+    await expect(new OpenSourceRxExtractor({ fetch: fakeFetch({ throws: new TypeError("fetch failed") }).f }).extract(img)).rejects.toMatchObject({ reason: "api" });
+    await expect(new OpenSourceRxExtractor({ fetch: fakeFetch({ body: chat("{\"is_pres", "length") }).f }).extract(img)).rejects.toMatchObject({ reason: "incomplete" });
+    await expect(new OpenSourceRxExtractor({ fetch: fakeFetch({ body: chat(null) }).f }).extract(img)).rejects.toMatchObject({ reason: "no_output" });
+    await expect(new OpenSourceRxExtractor({ fetch: fakeFetch({ body: chat('{"lines": "nope"}') }).f }).extract(img)).rejects.toMatchObject({ reason: "incomplete" });
+    await expect(new OpenSourceRxExtractor({ fetch: fakeFetch({ body: chat("I cannot read this") }).f }).extract(img)).rejects.toBeInstanceOf(RxExtractionError);
   });
 
-  it("empty reply and thrown parse errors become RxExtractionError", async () => {
-    const empty = fakeClient({ stop_reason: "end_turn", parsed_output: null, content: [] });
-    await expect(new ClaudeRxExtractor({ client: empty.client }).extract({ base64: IMG, mediaType: "image/png" }))
-      .rejects.toMatchObject({ reason: "no_output" });
-    const thrown = fakeClient(new SyntaxError("Unexpected end of JSON"));
-    await expect(new ClaudeRxExtractor({ client: thrown.client }).extract({ base64: IMG, mediaType: "image/png" }))
-      .rejects.toBeInstanceOf(RxExtractionError);
+  it("extractJson finds the object inside prose", () => {
+    expect(extractJson('sure {"a": 1} done')).toEqual({ a: 1 });
+    expect(() => extractJson("nothing")).toThrow();
   });
 
   it("toRxResult flags illegible lines and non-prescriptions", () => {
@@ -173,8 +173,11 @@ describe("ClaudeRxExtractor", () => {
     expect(r.notes).toBe("blurry Image does not look like a prescription. Unsure reading: Glucofage?");
   });
 
-  it("is only enabled when ANTHROPIC_API_KEY is set", () => {
+  it("is only enabled when RX_MODEL_URL is set; no paid API key is used", () => {
     expect(rxExtractorFromEnv({})).toBeUndefined();
-    expect(rxExtractorFromEnv({ ANTHROPIC_API_KEY: "sk-test" })).toBeInstanceOf(ClaudeRxExtractor);
+    expect(rxExtractorFromEnv({ ANTHROPIC_API_KEY: "sk-test" })).toBeUndefined();
+    const x = rxExtractorFromEnv({ RX_MODEL_URL: "http://localhost:11434/v1", RX_MODEL: "minicpm-v" }) as OpenSourceRxExtractor;
+    expect(x).toBeInstanceOf(OpenSourceRxExtractor);
+    expect(x.model).toBe("minicpm-v");
   });
 });

@@ -60,8 +60,8 @@ Medicine objects are DB rows (`id, brand_name, salt, company, form, units_per_st
 
 ## WhatsApp & orders — `/whatsapp` (feature/whatsapp-ai-bot)
 Messaging adapter is chosen from env in `server/src/index.ts`: Cloud API when `WA_TOKEN` + `WA_PHONE_NUMBER_ID`
-are set, `MESSAGING=simulator` for demos, otherwise click-to-chat. Prescription reading (Claude `claude-opus-5-6`)
-is on only when `ANTHROPIC_API_KEY` is set; without it Rx photos go to the pharmacist unread.
+are set, `MESSAGING=simulator` for demos, otherwise click-to-chat. Prescription reading uses a self-hosted open-source vision model
+(default `qwen2.5vl:7b` on Ollama) and is on only when `RX_MODEL_URL` is set (`RX_MODEL`, `RX_MODEL_API_KEY`, `RX_TIMEOUT_MS` optional); without it Rx photos go to the pharmacist unread.
 
 - `GET /whatsapp/webhook` (Meta verify: `hub.mode`, `hub.verify_token` = `WA_VERIFY_TOKEN`, echoes `hub.challenge`; 403 otherwise)
 - `POST /whatsapp/webhook` (Meta Cloud API payload: text, image, interactive button replies) → always `{ok:true}`; repeated message ids are ignored
@@ -88,7 +88,7 @@ Conversation flow:
   payment (`1 Cash on delivery / 2 JazzCash / 3 Easypaisa`, or buttons), confirmation with OTP.
 - Out of stock: `demand_miss` logged; same-salt substitute offered with its price and saving ("Rs 6 sasti"), "Alternative bhej dein?" — haan accepts, nahi drops it.
 - Rx-only by text: customer is told a nuskha is needed and asked for a photo; order goes to the pharmacist queue; the photo is attached to that order.
-- Prescription photo: Claude drafts lines (name, strength, dosage, duration → qty) into a `needs_review` order; nothing is priced until a pharmacist approves every line.
+- Prescription photo: the open-source vision model drafts lines (name, strength, dosage, duration → qty) into a `needs_review` order; nothing is priced until a pharmacist approves every line.
 - Refill reply to a sent reminder (within 7 days): haan → draft order of the due plans' last baskets (Rx-only → pharmacist queue), nahi → reminder `replied`. STOP / band / بند → consent withdrawn (`whatsapp_stop`) for all reminder purposes; START → refill consent back (`whatsapp_start`).
 - Replies use the language of the customer's latest message (Urdu script / Roman Urdu / English), else their stored language.
 - Intents understood in Roman Urdu / Urdu / English: yes (haan, ji, han, jee, ji haan, ہاں, جی, yes, ok, bhej do, bhej dein), no (nahi, nahin, no, نہیں), STOP / band / بند, START, greetings, order text with units (patta/patte/strip, dabba/dabbi/box/packet, goli/tablet/tab) and number words (ek/aik, do, teen, char, panch, chhe, saat, aath, nau, das), prescription image, address, pickup/delivery, payment choice (cash/COD, JazzCash, Easypaisa)
