@@ -5,3 +5,5 @@ dist/
 .env
 coverage/
 .claude/
+rx-bench-data/fonts/
+server/scripts/rx-bench-data/fonts/

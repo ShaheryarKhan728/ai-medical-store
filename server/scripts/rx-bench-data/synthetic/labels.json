@@ -1,0 +1,782 @@
+{
+ "rx-001.jpg": [
+  {
+   "name": "Calamox",
+   "strength": "625mg",
+   "dosage": "1+1+1",
+   "durationDays": 3
+  },
+  {
+   "name": "Norvasc",
+   "strength": "5mg",
+   "dosage": "1 tab at night",
+   "durationDays": 5
+  },
+  {
+   "name": "Concor",
+   "strength": "5mg",
+   "dosage": "1-0-1",
+   "durationDays": null
+  }
+ ],
+ "rx-002.jpg": [
+  {
+   "name": "Norvasc",
+   "strength": "5mg",
+   "dosage": "0+0+1",
+   "durationDays": null
+  },
+  {
+   "name": "Amlopin",
+   "strength": "5mg",
+   "dosage": "1+1+1",
+   "durationDays": null
+  },
+  {
+   "name": "Surbex Z",
+   "strength": null,
+   "dosage": "1 tab at night",
+   "durationDays": 30
+  },
+  {
+   "name": "Calamox",
+   "strength": "625mg",
+   "dosage": "BD",
+   "durationDays": 30
+  }
+ ],
+ "rx-003.jpg": [
+  {
+   "name": "Glucophage",
+   "strength": "500mg",
+   "dosage": "0+0+1",
+   "durationDays": 7
+  },
+  {
+   "name": "Norvasc",
+   "strength": "5mg",
+   "dosage": "0+0+1",
+   "durationDays": 14
+  }
+ ],
+ "rx-004.jpg": [
+  {
+   "name": "Augmentin",
+   "strength": "625mg",
+   "dosage": "TDS",
+   "durationDays": 3
+  },
+  {
+   "name": "Glucophage",
+   "strength": "500mg",
+   "dosage": "HS",
+   "durationDays": 30
+  },
+  {
+   "name": "Motilium",
+   "strength": "10mg",
+   "dosage": "BD",
+   "durationDays": 30
+  },
+  {
+   "name": "Thyroxin",
+   "strength": "50mcg",
+   "dosage": "1-0-1",
+   "durationDays": 14
+  }
+ ],
+ "rx-005.jpg": [
+  {
+   "name": "Lipiget",
+   "strength": "10mg",
+   "dosage": "1+0+0",
+   "durationDays": 30
+  },
+  {
+   "name": "Norvasc",
+   "strength": "5mg",
+   "dosage": "1 tab at night",
+   "durationDays": null
+  },
+  {
+   "name": "Concor",
+   "strength": "5mg",
+   "dosage": "1+1+1",
+   "durationDays": 30
+  },
+  {
+   "name": "Amlopin",
+   "strength": "5mg",
+   "dosage": "OD",
+   "durationDays": null
+  }
+ ],
+ "rx-006.jpg": [
+  {
+   "name": "Calamox",
+   "strength": "625mg",
+   "dosage": "TDS",
+   "durationDays": 30
+  },
+  {
+   "name": "Xynosine",
+   "strength": null,
+   "dosage": "2 tsp TDS",
+   "durationDays": 7
+  },
+  {
+   "name": "Glucophage",
+   "strength": "500mg",
+   "dosage": "1+0+1",
+   "durationDays": null
+  },
+  {
+   "name": "Brufen",
+   "strength": "400mg",
+   "dosage": "1+1+1",
+   "durationDays": 3
+  }
+ ],
+ "rx-007.jpg": [
+  {
+   "name": "Augmentin",
+   "strength": "625mg",
+   "dosage": "TDS",
+   "durationDays": 5
+  },
+  {
+   "name": "Sunny D",
+   "strength": "200000IU",
+   "dosage": "1+1+1",
+   "durationDays": null
+  }
+ ],
+ "rx-008.jpg": [
+  {
+   "name": "Xynosine",
+   "strength": null,
+   "dosage": "2 tsp TDS",
+   "durationDays": 30
+  },
+  {
+   "name": "Calamox",
+   "strength": "625mg",
+   "dosage": "1+1+1",
+   "durationDays": 14
+  }
+ ],
+ "rx-009.jpg": [
+  {
+   "name": "Thyroxin",
+   "strength": "50mcg",
+   "dosage": "1+0+1",
+   "durationDays": 5
+  },
+  {
+   "name": "Brufen",
+   "strength": "400mg",
+   "dosage": "HS",
+   "durationDays": 5
+  }
+ ],
+ "rx-010.jpg": [
+  {
+   "name": "Loprin",
+   "strength": "75mg",
+   "dosage": "1+0+0",
+   "durationDays": 14
+  },
+  {
+   "name": "Concor",
+   "strength": "5mg",
+   "dosage": "1-0-1",
+   "durationDays": 10
+  },
+  {
+   "name": "Brufen",
+   "strength": "400mg",
+   "dosage": "1+1+1",
+   "durationDays": 7
+  },
+  {
+   "name": "Risek",
+   "strength": "20mg",
+   "dosage": "1+0+0",
+   "durationDays": 5
+  }
+ ],
+ "rx-011.jpg": [
+  {
+   "name": "Panadol",
+   "strength": "500mg",
+   "dosage": "1+0+0",
+   "durationDays": 30
+  },
+  {
+   "name": "Motilium",
+   "strength": "10mg",
+   "dosage": "1-0-1",
+   "durationDays": 5
+  },
+  {
+   "name": "Flagyl",
+   "strength": "400mg",
+   "dosage": "BD",
+   "durationDays": 7
+  },
+  {
+   "name": "Ventolin",
+   "strength": null,
+   "dosage": "OD",
+   "durationDays": null
+  }
+ ],
+ "rx-012.jpg": [
+  {
+   "name": "Xynosine",
+   "strength": null,
+   "dosage": "1 tsp BD",
+   "durationDays": 14
+  },
+  {
+   "name": "Surbex Z",
+   "strength": null,
+   "dosage": "0+0+1",
+   "durationDays": 10
+  }
+ ],
+ "rx-013.jpg": [
+  {
+   "name": "Norvasc",
+   "strength": "5mg",
+   "dosage": "BD",
+   "durationDays": null
+  },
+  {
+   "name": "Lipiget",
+   "strength": "10mg",
+   "dosage": "0+0+1",
+   "durationDays": 7
+  },
+  {
+   "name": "Calamox",
+   "strength": "625mg",
+   "dosage": "OD",
+   "durationDays": 5
+  },
+  {
+   "name": "Cobolmin",
+   "strength": null,
+   "dosage": "2 puffs BD",
+   "durationDays": 3
+  }
+ ],
+ "rx-014.jpg": [
+  {
+   "name": "Getryl",
+   "strength": "2mg",
+   "dosage": "TDS",
+   "durationDays": 3
+  },
+  {
+   "name": "Concor",
+   "strength": "5mg",
+   "dosage": "1+0+0",
+   "durationDays": 5
+  },
+  {
+   "name": "Norvasc",
+   "strength": "5mg",
+   "dosage": "1+0+0",
+   "durationDays": 30
+  },
+  {
+   "name": "Neodipar",
+   "strength": "500mg",
+   "dosage": "TDS",
+   "durationDays": 7
+  }
+ ],
+ "rx-015.jpg": [
+  {
+   "name": "Norvasc",
+   "strength": "5mg",
+   "dosage": "1+0+1",
+   "durationDays": 5
+  },
+  {
+   "name": "Flagyl",
+   "strength": "400mg",
+   "dosage": "BD",
+   "durationDays": 7
+  },
+  {
+   "name": "Cobolmin",
+   "strength": null,
+   "dosage": "SOS",
+   "durationDays": 5
+  }
+ ],
+ "rx-016.jpg": [
+  {
+   "name": "Getryl",
+   "strength": "2mg",
+   "dosage": "BD",
+   "durationDays": 10
+  },
+  {
+   "name": "Panadol",
+   "strength": "500mg",
+   "dosage": "BD",
+   "durationDays": null
+  },
+  {
+   "name": "Nexum",
+   "strength": "40mg",
+   "dosage": "BD",
+   "durationDays": 5
+  }
+ ],
+ "rx-017.jpg": [
+  {
+   "name": "Norvasc",
+   "strength": "5mg",
+   "dosage": "1+1+1",
+   "durationDays": 14
+  },
+  {
+   "name": "Thyroxin",
+   "strength": "50mcg",
+   "dosage": "1+0+0",
+   "durationDays": 30
+  }
+ ],
+ "rx-018.jpg": [
+  {
+   "name": "Loprin",
+   "strength": "75mg",
+   "dosage": "1 tab at night",
+   "durationDays": null
+  },
+  {
+   "name": "Thyroxin",
+   "strength": "50mcg",
+   "dosage": "1+1+1",
+   "durationDays": 30
+  },
+  {
+   "name": "Risek",
+   "strength": "20mg",
+   "dosage": "OD",
+   "durationDays": null
+  },
+  {
+   "name": "Panadol",
+   "strength": "500mg",
+   "dosage": "BD",
+   "durationDays": null
+  }
+ ],
+ "rx-019.jpg": [
+  {
+   "name": "Concor",
+   "strength": "5mg",
+   "dosage": "1+1+1",
+   "durationDays": null
+  },
+  {
+   "name": "Klaricid",
+   "strength": "500mg",
+   "dosage": "BD",
+   "durationDays": 10
+  },
+  {
+   "name": "Flagyl",
+   "strength": "400mg",
+   "dosage": "0+0+1",
+   "durationDays": 14
+  },
+  {
+   "name": "Gravinate",
+   "strength": "50mg",
+   "dosage": "BD",
+   "durationDays": 7
+  }
+ ],
+ "rx-020.jpg": [
+  {
+   "name": "Getryl",
+   "strength": "2mg",
+   "dosage": "OD",
+   "durationDays": 10
+  },
+  {
+   "name": "Xynosine",
+   "strength": null,
+   "dosage": "1 tsp BD",
+   "durationDays": 3
+  },
+  {
+   "name": "Panadol",
+   "strength": "500mg",
+   "dosage": "1-0-1",
+   "durationDays": 5
+  },
+  {
+   "name": "Loprin",
+   "strength": "75mg",
+   "dosage": "BD",
+   "durationDays": 30
+  }
+ ],
+ "rx-021.jpg": [
+  {
+   "name": "Cobolmin",
+   "strength": null,
+   "dosage": "OD",
+   "durationDays": 7
+  },
+  {
+   "name": "Nexum",
+   "strength": "40mg",
+   "dosage": "OD",
+   "durationDays": 5
+  },
+  {
+   "name": "Getryl",
+   "strength": "2mg",
+   "dosage": "1+0+0",
+   "durationDays": 3
+  }
+ ],
+ "rx-022.jpg": [
+  {
+   "name": "Sunny D",
+   "strength": "200000IU",
+   "dosage": "1 tab at night",
+   "durationDays": null
+  },
+  {
+   "name": "Concor",
+   "strength": "5mg",
+   "dosage": "1+1+1",
+   "durationDays": 5
+  },
+  {
+   "name": "Cobolmin",
+   "strength": null,
+   "dosage": "2 puffs BD",
+   "durationDays": 3
+  }
+ ],
+ "rx-023.jpg": [
+  {
+   "name": "Hydryllin",
+   "strength": null,
+   "dosage": "2 tsp TDS",
+   "durationDays": 3
+  },
+  {
+   "name": "Getryl",
+   "strength": "2mg",
+   "dosage": "BD",
+   "durationDays": 10
+  },
+  {
+   "name": "Arinac",
+   "strength": null,
+   "dosage": "1+1+1",
+   "durationDays": null
+  },
+  {
+   "name": "Thyroxin",
+   "strength": "50mcg",
+   "dosage": "1-0-1",
+   "durationDays": 3
+  }
+ ],
+ "rx-024.jpg": [
+  {
+   "name": "Motilium",
+   "strength": "10mg",
+   "dosage": "TDS",
+   "durationDays": 14
+  },
+  {
+   "name": "Brufen",
+   "strength": "400mg",
+   "dosage": "BD",
+   "durationDays": 3
+  },
+  {
+   "name": "Panadol",
+   "strength": "500mg",
+   "dosage": "0+0+1",
+   "durationDays": 5
+  },
+  {
+   "name": "Arinac",
+   "strength": null,
+   "dosage": "0+0+1",
+   "durationDays": null
+  }
+ ],
+ "rx-025.jpg": [
+  {
+   "name": "Brufen",
+   "strength": "400mg",
+   "dosage": "1-0-1",
+   "durationDays": 5
+  },
+  {
+   "name": "Klaricid",
+   "strength": "500mg",
+   "dosage": "HS",
+   "durationDays": 7
+  },
+  {
+   "name": "Nexum",
+   "strength": "40mg",
+   "dosage": "1+1+1",
+   "durationDays": 14
+  },
+  {
+   "name": "Hydryllin",
+   "strength": null,
+   "dosage": "1 tsp BD",
+   "durationDays": 10
+  }
+ ],
+ "rx-026.jpg": [
+  {
+   "name": "Amlopin",
+   "strength": "5mg",
+   "dosage": "0+0+1",
+   "durationDays": 14
+  },
+  {
+   "name": "Ponstan",
+   "strength": "250mg",
+   "dosage": "1+0+1",
+   "durationDays": 10
+  }
+ ],
+ "rx-027.jpg": [
+  {
+   "name": "Surbex Z",
+   "strength": null,
+   "dosage": "1 tab at night",
+   "durationDays": 10
+  },
+  {
+   "name": "Hydryllin",
+   "strength": null,
+   "dosage": "1 tsp BD",
+   "durationDays": 14
+  },
+  {
+   "name": "Gravinate",
+   "strength": "50mg",
+   "dosage": "1+1+1",
+   "durationDays": 3
+  },
+  {
+   "name": "Risek",
+   "strength": "20mg",
+   "dosage": "BD",
+   "durationDays": null
+  }
+ ],
+ "rx-028.jpg": [
+  {
+   "name": "Calamox",
+   "strength": "625mg",
+   "dosage": "0+0+1",
+   "durationDays": 30
+  },
+  {
+   "name": "Flagyl",
+   "strength": "400mg",
+   "dosage": "1 tab at night",
+   "durationDays": 10
+  },
+  {
+   "name": "Surbex Z",
+   "strength": null,
+   "dosage": "HS",
+   "durationDays": 10
+  }
+ ],
+ "rx-029.jpg": [
+  {
+   "name": "Getryl",
+   "strength": "2mg",
+   "dosage": "1+1+1",
+   "durationDays": 14
+  },
+  {
+   "name": "Amlopin",
+   "strength": "5mg",
+   "dosage": "OD",
+   "durationDays": 10
+  },
+  {
+   "name": "Motilium",
+   "strength": "10mg",
+   "dosage": "0+0+1",
+   "durationDays": 14
+  }
+ ],
+ "rx-030.jpg": [
+  {
+   "name": "Gravinate",
+   "strength": "50mg",
+   "dosage": "1+0+1",
+   "durationDays": 30
+  },
+  {
+   "name": "Neodipar",
+   "strength": "500mg",
+   "dosage": "1+0+0",
+   "durationDays": 7
+  },
+  {
+   "name": "Motilium",
+   "strength": "10mg",
+   "dosage": "1 tab at night",
+   "durationDays": 30
+  },
+  {
+   "name": "Loprin",
+   "strength": "75mg",
+   "dosage": "TDS",
+   "durationDays": 3
+  }
+ ],
+ "rx-031.jpg": [
+  {
+   "name": "Concor",
+   "strength": "5mg",
+   "dosage": "OD",
+   "durationDays": 30
+  },
+  {
+   "name": "Xynosine",
+   "strength": null,
+   "dosage": "2 tsp TDS",
+   "durationDays": null
+  },
+  {
+   "name": "Glucophage",
+   "strength": "500mg",
+   "dosage": "0+0+1",
+   "durationDays": 30
+  },
+  {
+   "name": "Lipiget",
+   "strength": "10mg",
+   "dosage": "BD",
+   "durationDays": 14
+  }
+ ],
+ "rx-032.jpg": [
+  {
+   "name": "Nexum",
+   "strength": "40mg",
+   "dosage": "1+0+0",
+   "durationDays": 30
+  },
+  {
+   "name": "Motilium",
+   "strength": "10mg",
+   "dosage": "1+1+1",
+   "durationDays": 3
+  },
+  {
+   "name": "Xynosine",
+   "strength": null,
+   "dosage": "2 tsp TDS",
+   "durationDays": 3
+  },
+  {
+   "name": "Risek",
+   "strength": "20mg",
+   "dosage": "HS",
+   "durationDays": 7
+  }
+ ],
+ "rx-033.jpg": [
+  {
+   "name": "Cobolmin",
+   "strength": null,
+   "dosage": "SOS",
+   "durationDays": 14
+  },
+  {
+   "name": "Surbex Z",
+   "strength": null,
+   "dosage": "BD",
+   "durationDays": 14
+  },
+  {
+   "name": "Flagyl",
+   "strength": "400mg",
+   "dosage": "1-0-1",
+   "durationDays": 14
+  }
+ ],
+ "rx-034.jpg": [
+  {
+   "name": "Calamox",
+   "strength": "625mg",
+   "dosage": "1+1+1",
+   "durationDays": 10
+  },
+  {
+   "name": "Cobolmin",
+   "strength": null,
+   "dosage": "2 puffs BD",
+   "durationDays": 14
+  }
+ ],
+ "rx-035.jpg": [
+  {
+   "name": "Ventolin",
+   "strength": null,
+   "dosage": "SOS",
+   "durationDays": 7
+  },
+  {
+   "name": "Amlopin",
+   "strength": "5mg",
+   "dosage": "1 tab at night",
+   "durationDays": 7
+  }
+ ],
+ "rx-036.jpg": [
+  {
+   "name": "Neodipar",
+   "strength": "500mg",
+   "dosage": "TDS",
+   "durationDays": 10
+  },
+  {
+   "name": "Glucophage",
+   "strength": "500mg",
+   "dosage": "HS",
+   "durationDays": 14
+  },
+  {
+   "name": "Nexum",
+   "strength": "40mg",
+   "dosage": "1 tab at night",
+   "durationDays": 10
+  },
+  {
+   "name": "Amlopin",
+   "strength": "5mg",
+   "dosage": "1+0+1",
+   "durationDays": null
+  }
+ ]
+}

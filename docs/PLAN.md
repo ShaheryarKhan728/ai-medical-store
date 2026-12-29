@@ -124,8 +124,10 @@ distributor ordering over WhatsApp.
    18–28k items); MVP ships a small seed list + CSV import.
 4. ~~Anthropic API key~~ Decided 2026-12-29: open-source model, self-hosted, provider configurable
    (`RX_PROVIDER`). Default is the small GLM-OCR model ("7B is too much for this small application"),
-   which runs on a CPU-only PC (roughly 10–60 s per photo). Qwen2.5-VL 7B stays an option for a GPU box.
-   Gemini free tier only for testing with non-patient images. Final model after `rx-bench` on real nuskhas.
+   which runs on a CPU-only PC. Qwen2.5-VL 7B stays an option for a GPU box. Gemini free tier only for
+   testing with non-patient images. Benchmarked 2026-12-29 on CPU (4 cores, no GPU): names 98%, strength 97%,
+   dosage 90% on 36 synthetic nuskhas; 85% close on 46 real handwritten words; ~29 s per photo
+   (`server/scripts/rx-bench-data/results/RESULTS.md`). Still to do: real full-page nuskhas (HMR-65, gated).
 5. Re-check current Punjab/Sindh/ICT e-pharmacy rules before taking online orders.
 6. ~~Name the medicine in refill reminders?~~ Decided 2026-12-29: yes, by default (setting can turn it off).
 7. ~~Which POS first?~~ Decided 2026-12-29: none in particular. Excel upload in our template + push API; no Windows app.

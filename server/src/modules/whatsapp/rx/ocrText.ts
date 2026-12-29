@@ -202,6 +202,17 @@ export function normalizeTranscript(text: string): string[] {
         .replace(/(?<![\d/])1\/2(?=\s*[+-]\s*\d)|(?<=\d\s*[+-]\s*)1\/2(?![\d/])/g, "0.5")
         // OCR: l/I/| for 1 and o/O for 0 inside "1+0+1" style dosages.
         .replace(/(?<![a-z])([0-2lIoO|](?:\s*[+]\s*[0-2lIoO|]){2,3})(?![a-z])/gi, (m) => m.replace(/[lI|]/g, "1").replace(/[oO]/g, "0"))
+        // OCR letter/digit mix-ups in strengths (seen in the GLM-OCR bench): "Smg" → "5mg",
+        // "62Smg" → "625mg", "4OOmg" → "400mg", "l0mg" → "10mg".
+        .replace(/(?<![a-z])([0-9SsOoIlBZz]*[0-9Ss][0-9SsOoIlBZz]*(?:\.[0-9]+)?|[Zz][0-9Oo]+)\s?(mg|mcg|ml|iu)\b/g, (_m, num: string, unit: string) =>
+          num.replace(/[Ss]/g, "5").replace(/[Oo]/g, "0").replace(/[Il]/g, "1").replace(/B/g, "8").replace(/[Zz]/g, "2") + unit)
+        // Cursive form prefixes misread: "Fab."/"Jab." → "Tab.", "Lyp."/"Syb." → "Syp.".
+        .replace(/^((?:\d{1,2}\s*[.)]\s*)?)(?:Fab|Jab|Iab|Tah|Tob)\.?(?=\s)/, "$1Tab.")
+        .replace(/^((?:\d{1,2}\s*[.)]\s*)?)(?:Lyp|Syb|Sup|Sgp)\.?(?=\s)/, "$1Syp.")
+        // Cursive frequency codes misread: "T19S"/"TOS"/"T.S" → TDS, "8D"/"B0" → BD, "0D" → OD.
+        .replace(/\bT[0-9IlOD.]{1,2}S\b/g, "TDS")
+        .replace(/\b(?:8D|B0|8O)\b/g, "BD")
+        .replace(/\b0D\b/g, "OD")
         // Dotted abbreviations: "b.d." → "bd", "t.d.s" → "tds", "h.s." → "hs".
         .replace(/\b([a-z])\.\s?([a-z])\.(?:\s?([a-z])\.?)?(?=\s|$|[,;)])/gi, (_m, a: string, b: string, c?: string) => a + b + (c ?? ""))
         // Roman Urdu spelling variants → one spelling.

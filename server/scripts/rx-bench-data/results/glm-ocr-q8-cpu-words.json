@@ -1,0 +1,416 @@
+[
+ {
+  "file": "0.png",
+  "want": "0",
+  "got": "",
+  "exact": false,
+  "close": false,
+  "ratio": 0.0,
+  "seconds": 0.5
+ },
+ {
+  "file": "1.png",
+  "want": "1",
+  "got": "",
+  "exact": false,
+  "close": false,
+  "ratio": 0.0,
+  "seconds": 0.6
+ },
+ {
+  "file": "2.png",
+  "want": "2",
+  "got": "2",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "3.png",
+  "want": "3",
+  "got": "3",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "4.png",
+  "want": "4",
+  "got": "4",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "5.png",
+  "want": "5",
+  "got": "5",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "6.png",
+  "want": "6",
+  "got": "6",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "7.png",
+  "want": "7",
+  "got": "7",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "8.png",
+  "want": "8",
+  "got": "\u221e",
+  "exact": false,
+  "close": false,
+  "ratio": 0.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "9.png",
+  "want": "9",
+  "got": "9",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.3
+ },
+ {
+  "file": "After.png",
+  "want": "After",
+  "got": "After",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.3
+ },
+ {
+  "file": "Amoxicillin.png",
+  "want": "Amoxicillin",
+  "got": "Amoxicillin",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Aspirin.png",
+  "want": "Aspirin",
+  "got": "Aspirin",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Before.png",
+  "want": "Before",
+  "got": "Before",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.3
+ },
+ {
+  "file": "Blood.png",
+  "want": "Blood",
+  "got": "Blood",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Breakfast.png",
+  "want": "Breakfast",
+  "got": "Breakfast",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.3
+ },
+ {
+  "file": "CalPol.png",
+  "want": "CalPol",
+  "got": "CalPol",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Capsule.png",
+  "want": "Capsule",
+  "got": "Capsule",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Cold.png",
+  "want": "Cold",
+  "got": "Cold",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Cough.png",
+  "want": "Cough",
+  "got": "Cough",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.3
+ },
+ {
+  "file": "Cream.png",
+  "want": "Cream",
+  "got": "",
+  "exact": false,
+  "close": false,
+  "ratio": 0.0,
+  "seconds": 0.5
+ },
+ {
+  "file": "Daily.png",
+  "want": "Daily",
+  "got": "Daily",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Dinner.png",
+  "want": "Dinner",
+  "got": "Dinner",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Disease.png",
+  "want": "Disease",
+  "got": "Disease",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Dosage.png",
+  "want": "Dosage",
+  "got": "Dosage",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.3
+ },
+ {
+  "file": "Fever.png",
+  "want": "Fever",
+  "got": "Fever",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "High.png",
+  "want": "High",
+  "got": "High",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Ibuprofen.png",
+  "want": "Ibuprofen",
+  "got": "Ibuprofen",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.5
+ },
+ {
+  "file": "Infection.png",
+  "want": "Infection",
+  "got": "Infection",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Injection.png",
+  "want": "Injection",
+  "got": "Injection",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Losartan.png",
+  "want": "Losartan",
+  "got": "Lesartan",
+  "exact": false,
+  "close": true,
+  "ratio": 0.88,
+  "seconds": 0.3
+ },
+ {
+  "file": "Low.png",
+  "want": "Low",
+  "got": "low",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.3
+ },
+ {
+  "file": "Lunch.png",
+  "want": "Lunch",
+  "got": "Lunch",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Metformin.png",
+  "want": "Metformin",
+  "got": "Metformin",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Once.png",
+  "want": "Once",
+  "got": "Once",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Pain.png",
+  "want": "Pain",
+  "got": "```markdown\n\n```",
+  "exact": false,
+  "close": false,
+  "ratio": 0.33,
+  "seconds": 0.4
+ },
+ {
+  "file": "Paracetamol.png",
+  "want": "Paracetamol",
+  "got": "Paracetamol",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.6
+ },
+ {
+  "file": "Pressure.png",
+  "want": "Pressure",
+  "got": "Pressure",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Severe.png",
+  "want": "Severe",
+  "got": "",
+  "exact": false,
+  "close": false,
+  "ratio": 0.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Sugar.png",
+  "want": "Sugar",
+  "got": "Sugar",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.3
+ },
+ {
+  "file": "Syrup.png",
+  "want": "Syrup",
+  "got": "Syrup",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.5
+ },
+ {
+  "file": "Tablet.png",
+  "want": "Tablet",
+  "got": "Tablet",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.3
+ },
+ {
+  "file": "Thrice.png",
+  "want": "Thrice",
+  "got": "Thrice",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Twice.png",
+  "want": "Twice",
+  "got": "",
+  "exact": false,
+  "close": false,
+  "ratio": 0.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Viral.png",
+  "want": "Viral",
+  "got": "Viral",
+  "exact": true,
+  "close": true,
+  "ratio": 1.0,
+  "seconds": 0.4
+ },
+ {
+  "file": "Vitamin.png",
+  "want": "Vitamin",
+  "got": "Vitamins",
+  "exact": false,
+  "close": true,
+  "ratio": 0.93,
+  "seconds": 0.4
+ }
+]
