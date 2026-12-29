@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS store (
   jazzcash_number TEXT,           -- E.164 mobile wallet for khata payments (M3), shown in khata reminders
   easypaisa_number TEXT,          -- E.164 mobile wallet for khata payments (M3)
   -- 1 (default, owner's choice) = refill reminders name the medicine, DawaDesk style; 0 = never named
-  reminder_names_medicine INTEGER NOT NULL DEFAULT 1 CHECK (reminder_names_medicine IN (0,1))
+  reminder_names_medicine INTEGER NOT NULL DEFAULT 1 CHECK (reminder_names_medicine IN (0,1)),
+  pos_mode TEXT NOT NULL DEFAULT 'builtin' CHECK (pos_mode IN ('builtin','external')) -- M6: 'external' = store keeps its own POS
 );
 
 CREATE TABLE IF NOT EXISTS staff (
@@ -36,6 +37,8 @@ CREATE TABLE IF NOT EXISTS medicine (
   retail_price_per_unit INTEGER NOT NULL DEFAULT 0, -- paisa per tablet / unit
   reorder_level INTEGER NOT NULL DEFAULT 0,          -- in units
   barcode TEXT,
+  external_source_id INTEGER,     -- M6: integration_source.id this item's external_id belongs to
+  external_id TEXT,               -- M6: the item code in that source's POS
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_medicine_salt ON medicine(salt);
@@ -56,6 +59,7 @@ CREATE TABLE IF NOT EXISTS batch (
   cost_price_per_unit INTEGER NOT NULL DEFAULT 0,
   supplier_id INTEGER REFERENCES supplier(id),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','returned','written_off')),
+  external_source_id INTEGER,     -- M6: set when a stock snapshot from this source manages the batch's qty
   received_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_batch_med_exp ON batch(medicine_id, expiry_date);
@@ -67,6 +71,8 @@ CREATE TABLE IF NOT EXISTS customer (
   phone TEXT NOT NULL UNIQUE,     -- E.164
   language TEXT NOT NULL DEFAULT 'roman_ur' CHECK (language IN ('roman_ur','ur','en')),
   address TEXT,
+  external_source_id INTEGER,     -- M6
+  external_id TEXT,               -- M6: customer id in the source POS
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
@@ -92,6 +98,8 @@ CREATE TABLE IF NOT EXISTS sale (
   staff_id INTEGER REFERENCES staff(id),
   order_id INTEGER REFERENCES orders(id),
   sale_date TEXT NOT NULL,        -- Asia/Karachi date
+  external_source_id INTEGER,     -- M6: imported from this integration_source
+  external_id TEXT,               -- M6: invoice number in the source POS
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_sale_date ON sale(sale_date);
@@ -197,3 +205,44 @@ CREATE TABLE IF NOT EXISTS demand_miss (
   customer_id INTEGER REFERENCES customer(id),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+-- ---------- Integration with an existing POS (M6) ----------
+-- Unique indexes on (external_source_id, external_id) for sale / customer / medicine are created by
+-- the integrations module (ensureIntegrationIndexes) because this file runs before addMissingColumns,
+-- and an index on a column an older database doesn't have yet would make openDb fail.
+CREATE TABLE IF NOT EXISTS integration_source (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  pos_system TEXT NOT NULL CHECK (pos_system IN ('pharnix','karobarplus','sellypos','generic','other')),
+  api_key_hash TEXT NOT NULL UNIQUE, -- sha256 hex of the push API key; the key itself is shown once
+  mapping_json TEXT,              -- owner's custom column mapping: {"sales": {"invoice_no": "Bill #"}, ...}
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  last_sync_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS import_run (
+  id INTEGER PRIMARY KEY,
+  source_id INTEGER NOT NULL REFERENCES integration_source(id),
+  kind TEXT NOT NULL CHECK (kind IN ('sales','customers','stock')),
+  via TEXT NOT NULL DEFAULT 'csv' CHECK (via IN ('csv','upload','push')),
+  rows INTEGER NOT NULL DEFAULT 0,
+  created INTEGER NOT NULL DEFAULT 0,
+  updated INTEGER NOT NULL DEFAULT 0,
+  skipped INTEGER NOT NULL DEFAULT 0,
+  errors_json TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_import_run_source ON import_run(source_id, id);
+
+-- Sale lines we couldn't match to a medicine; resolving one remembers the mapping.
+CREATE TABLE IF NOT EXISTS unmatched_item (
+  id INTEGER PRIMARY KEY,
+  source_id INTEGER NOT NULL REFERENCES integration_source(id),
+  external_code TEXT,
+  raw_name TEXT NOT NULL,
+  seen_count INTEGER NOT NULL DEFAULT 1,
+  medicine_id INTEGER REFERENCES medicine(id),
+  resolved INTEGER NOT NULL DEFAULT 0,
+  last_seen_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_unmatched_source ON unmatched_item(source_id, resolved);

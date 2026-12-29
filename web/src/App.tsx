@@ -12,6 +12,7 @@ import Khata from "./pages/Khata";
 import Chats from "./pages/Chats";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
+import Integrations from "./pages/Integrations";
 
 const NAV: { to: string; label: string; primary?: boolean }[] = [
   { to: "/refills", label: "Aaj", primary: true },
@@ -22,6 +23,7 @@ const NAV: { to: string; label: string; primary?: boolean }[] = [
   { to: "/khata", label: "Khata" },
   { to: "/chats", label: "Chats" },
   { to: "/reports", label: "Reports" },
+  { to: "/integrations", label: "POS link" },
   { to: "/settings", label: "Settings" },
 ];
 
@@ -62,6 +64,7 @@ export default function App() {
           <Route path="/khata" element={<Khata />} />
           <Route path="/chats" element={<Chats />} />
           <Route path="/reports" element={<Reports />} />
+          <Route path="/integrations" element={<Integrations />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

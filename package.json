@@ -14,5 +14,11 @@
     "test:web": "npm test -w web",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "seed": "npm run seed -w server"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "uuid": "^11.1.1"
+    }
   }
 }

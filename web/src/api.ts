@@ -52,7 +52,9 @@ function qs(q?: Query): string {
 
 export async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
   const init: RequestInit = { method, headers: {} };
-  if (typeof body === "string") {
+  if (typeof FormData !== "undefined" && body instanceof FormData) {
+    init.body = body; // browser sets the multipart boundary
+  } else if (typeof body === "string") {
     init.body = body;
     (init.headers as Record<string, string>)["content-type"] = "text/plain";
   } else if (body !== undefined) {
@@ -429,6 +431,80 @@ export interface ReportSummary {
   khataOutstanding: number;
 }
 
+// ---------- Integrations (existing POS, M6) ----------
+export type PosMode = "builtin" | "external";
+export type ImportKind = "sales" | "customers" | "stock";
+export type PosSystem = "generic" | "pharnix" | "karobarplus" | "sellypos" | "other";
+export interface PresetInfo { posSystem: PosSystem; label: string; verified: boolean; note: string }
+export interface IntegrationSource {
+  id: number;
+  name: string;
+  posSystem: PosSystem;
+  mapping: Record<string, Record<string, string>>;
+  preset: PresetInfo;
+  createdAt: string;
+  lastSyncAt: string | null;
+  /** Only in the create response: shown once. */
+  apiKey?: string;
+}
+export interface RowError { row: number; error: string }
+export interface ImportRun {
+  id: number;
+  sourceId: number;
+  kind: ImportKind;
+  via: "csv" | "upload" | "push";
+  rows: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  errors: RowError[];
+  createdAt: string;
+}
+export interface SheetPreview {
+  kind: ImportKind;
+  preset: PresetInfo;
+  headers: string[];
+  /** our field (camelCased by the client) → CSV/sheet header, or null */
+  mapping: Record<string, string | null>;
+  unmappedHeaders: string[];
+  missingRequired: string[];
+  requiredFields: string[];
+  totalRows: number;
+  rows: { row: number; ok: boolean; error?: string; record?: Record<string, unknown>; match?: { medicineId: number; brandName: string; how: string } | null }[];
+  posMode: PosMode;
+}
+export interface SheetImport {
+  runId: number;
+  kind: ImportKind;
+  rows: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  errors: RowError[];
+  details: Record<string, unknown>;
+}
+export interface UploadResult {
+  sourceId: number;
+  fileName: string;
+  format: "xlsx" | "csv";
+  preview: boolean;
+  sheets: { sheet: string; kind: ImportKind; ok: boolean; status?: number; error?: string; preview?: SheetPreview; result?: SheetImport }[];
+}
+export interface UnmatchedItem {
+  id: number;
+  sourceId: number;
+  sourceName: string;
+  externalCode: string | null;
+  rawName: string;
+  seenCount: number;
+  resolved: boolean;
+  medicineId: number | null;
+  brandName: string | null;
+  suggestions: { medicineId: number; brandName: string; salt: string }[];
+}
+export const TEMPLATE_XLSX_URL = "/api/integrations/template.xlsx";
+export const templateCsvUrl = (kind: ImportKind) => `/api/integrations/template/${kind}.csv`;
+
 // ---------- Endpoints ----------
 export const api = {
   health: () => get<{ ok: boolean; messaging: string }>("/health"),
@@ -496,6 +572,26 @@ export const api = {
     post(`/whatsapp/orders/${orderId}/lines/${lineId}`, p),
   approveOrder: (orderId: number, pharmacistId: number) => post(`/whatsapp/orders/${orderId}/approve`, { pharmacistId }),
   fulfilOrder: (orderId: number, paymentMethod: PaymentMethod) => post(`/whatsapp/orders/${orderId}/fulfil`, { paymentMethod }),
+
+  posMode: () => get<{ posMode: PosMode }>("/integrations/mode"),
+  setPosMode: (posMode: PosMode) => patch<{ posMode: PosMode }>("/integrations/mode", { posMode }),
+  posProfiles: async () => asArray<PresetInfo>(await get<unknown>("/integrations/profiles")),
+  integrationSources: async () => asArray<IntegrationSource>(await get<unknown>("/integrations/sources"), "sources"),
+  createIntegrationSource: (name: string, posSystem: PosSystem) => post<IntegrationSource>("/integrations/sources", { name, posSystem }),
+  rotateSourceKey: (id: number) => post<{ id: number; apiKey: string }>(`/integrations/sources/${id}/rotate-key`),
+  /** Excel (.xlsx) or CSV file; preview=true writes nothing. Fields go before the file (multipart order matters). */
+  uploadPosFile: (sourceId: number, file: File, opts: { kind?: ImportKind; full?: boolean; preview?: boolean } = {}) => {
+    const fd = new FormData();
+    if (opts.kind) fd.append("kind", opts.kind);
+    if (opts.full) fd.append("full", "1");
+    if (opts.preview) fd.append("preview", "1");
+    fd.append("file", file, file.name);
+    return request<UploadResult>("POST", `/integrations/sources/${sourceId}/upload`, fd);
+  },
+  importRuns: async (sourceId: number) => asArray<ImportRun>(await get<unknown>(`/integrations/sources/${sourceId}/runs`), "runs"),
+  unmatchedItems: async () => asArray<UnmatchedItem>(await get<unknown>("/integrations/unmatched"), "items"),
+  resolveUnmatched: (id: number, medicineId: number) =>
+    post<{ id: number; medicineId: number; brandName: string; externalIdSet: boolean }>(`/integrations/unmatched/${id}/resolve`, { medicineId }),
 
   reportSummary: (from?: string, to?: string) => get<ReportSummary>("/reports/summary", { from, to }),
 };
