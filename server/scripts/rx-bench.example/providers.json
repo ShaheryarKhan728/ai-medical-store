@@ -1,0 +1,7 @@
+[
+  { "name": "glm-ocr (Ollama, CPU)", "provider": "ocr", "url": "http://localhost:11434/v1", "model": "glm-ocr:q8_0" },
+  { "name": "glm-ocr (vLLM)", "provider": "ocr", "url": "http://localhost:8000/v1", "model": "zai-org/GLM-OCR" },
+  { "name": "paddleocr-vl (vLLM)", "provider": "ocr", "url": "http://localhost:8001/v1", "model": "PaddlePaddle/PaddleOCR-VL" },
+  { "name": "qwen2.5-vl 7b (Ollama, JSON)", "provider": "openai_compat", "url": "http://localhost:11434/v1", "model": "qwen2.5vl:7b" },
+  { "name": "gemini 2.5 flash (TESTING ONLY, test images)", "provider": "gemini", "model": "gemini-2.5-flash", "apiKeyEnv": "GEMINI_API_KEY" }
+]

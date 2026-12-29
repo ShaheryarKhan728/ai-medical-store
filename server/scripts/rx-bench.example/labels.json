@@ -1,0 +1,15 @@
+{
+  "rx-001.jpg": [
+    { "name": "Augmentin", "strength": "625mg", "dosage": "1+0+1" },
+    { "name": "Panadol", "strength": "500mg", "dosage": "TDS" },
+    { "name": "Risek", "strength": "20mg", "dosage": "OD" }
+  ],
+  "rx-002.jpg": [
+    { "name": "Norvasc", "strength": "5mg", "dosage": "1+0+0" },
+    { "name": "Glucophage", "strength": "500mg", "dosage": "BD" }
+  ],
+  "rx-003.png": [
+    { "name": "Calpol", "strength": "120mg/5ml", "dosage": "1 tsp TDS" },
+    { "name": "Hydryllin", "dosage": "2 tsp TDS" }
+  ]
+}

@@ -70,13 +70,25 @@ distributor ordering over WhatsApp.
   `wa.me` links, default, free), `cloudApi` (Meta WhatsApp Cloud API, opt-in by env vars),
   `simulator` (in-memory, for tests and demo). Pakistan utility templates cost $0.015 each, so
   reminders default to click-to-chat and replies are handled inside the free 24-hour window.
-- **AI (owner decision 2026-12-29: open-source, no paid API):** prescription reading uses a
-  self-hosted open-source vision-language model behind the `RxExtractor` interface. Default
-  **Qwen2.5-VL 7B** (Apache-2.0) served by **Ollama**; any OpenAI-compatible server works (vLLM,
-  llama.cpp, LM Studio), switched with `RX_MODEL_URL` / `RX_MODEL`. Output is a JSON schema the
-  server enforces. The model only drafts lines; the pharmacist approves every line, as before.
-  There's a deterministic fake for tests. Without a model server, Rx photos go straight to the
-  pharmacist. Images never leave the store's own server.
+- **AI (owner decisions 2026-12-29: open-source first, configurable provider, small model by default):**
+  prescription reading sits behind the `RxExtractor` interface, chosen with `RX_PROVIDER`:
+  `none` (default with nothing set), `ocr` (default when `RX_MODEL_URL` is set: a small OCR model
+  transcribes the photo and a deterministic TypeScript parser drafts the lines; default **GLM-OCR**
+  `glm-ocr:q8_0` on Ollama, CPU-only), `openai_compat` (a vision model in JSON-schema mode, e.g.
+  Qwen2.5-VL 7B) and `gemini` (native REST). **Gemini free tier is for testing only**, with
+  non-patient images, because Google may use free-tier data to improve its products; use a paid
+  tier or a self-hosted model for real patient data. The model only drafts lines; the pharmacist
+  approves every line, as before. A deterministic fake is used in tests, which never touch the
+  network. Without a reader, Rx photos go straight to the pharmacist.
+  Candidate open models to benchmark (`npm run rx-bench -w server`):
+  | Model | Licence | Rough memory | Mode |
+  |---|---|---|---|
+  | GLM-OCR 0.9B (default) | MIT | ~2–4 GB VRAM, or CPU (~1.6 GB q8_0 on Ollama) | `ocr` |
+  | PaddleOCR-VL 0.9B | Apache-2.0 | ~2–4 GB VRAM (mainly via vLLM) | `ocr` |
+  | Qwen2.5-VL 7B | Apache-2.0 | ~6–8 GB VRAM at 4-bit | `openai_compat` (JSON) |
+  Chandra OCR is excluded for now: its OpenRAIL-M licence restricts commercial use above $2M
+  revenue and use for competing products. The final pick comes after the bench on 30–50 real,
+  consented, de-identified nuskhas.
 - **Time:** all scheduling in `Asia/Karachi`; dates stored as ISO `YYYY-MM-DD`.
 - **Money:** integer paisa (PKR × 100) in the DB.
 - **Safety rules (from research §6):** AI never dispenses Rx-only items without a pharmacist
@@ -110,9 +122,10 @@ distributor ordering over WhatsApp.
    (~$15 per 1,000 reminders in Pakistan) to send automatically.
 3. **Medicine database:** source of a licensed Pakistani medicine list (PharNix/SellyPOS ship
    18–28k items); MVP ships a small seed list + CSV import.
-4. ~~Anthropic API key~~ Decided 2026-12-29: open-source model, self-hosted. Still to choose: where it runs
-   (a GPU PC at the store or office, or a rented GPU server; CPU-only works but takes 30–90 s per photo)
-   and which model size (Qwen2.5-VL 7B default; 32B reads handwriting better but needs ~24 GB GPU).
+4. ~~Anthropic API key~~ Decided 2026-12-29: open-source model, self-hosted, provider configurable
+   (`RX_PROVIDER`). Default is the small GLM-OCR model ("7B is too much for this small application"),
+   which runs on a CPU-only PC (roughly 10–60 s per photo). Qwen2.5-VL 7B stays an option for a GPU box.
+   Gemini free tier only for testing with non-patient images. Final model after `rx-bench` on real nuskhas.
 5. Re-check current Punjab/Sindh/ICT e-pharmacy rules before taking online orders.
 6. ~~Name the medicine in refill reminders?~~ Decided 2026-12-29: yes, by default (setting can turn it off).
 7. ~~Which POS first?~~ Decided 2026-12-29: none in particular. Excel upload in our template + push API; no Windows app.

@@ -68,6 +68,11 @@ export const plugin: FastifyPluginAsync<WhatsappPluginOptions> = async (app, opt
     return { replies: r.replies };
   });
 
+  // ---- Prescription reading config (provider, model, host only; never keys)
+  app.get("/rx/config", async () => ctx.rxConfig ?? {
+    provider: ctx.rx ? "custom" : "none", model: null, url: null, testingOnly: false, warnings: [],
+  });
+
   // ---- Conversations
   app.get("/conversations", async () => listConversations(ctx));
   app.get("/conversations/:phone", async (req) => getConversation(ctx, (req.params as { phone: string }).phone));

@@ -60,12 +60,19 @@ Medicine objects are DB rows (`id, brand_name, salt, company, form, units_per_st
 
 ## WhatsApp & orders — `/whatsapp` (feature/whatsapp-ai-bot)
 Messaging adapter is chosen from env in `server/src/index.ts`: Cloud API when `WA_TOKEN` + `WA_PHONE_NUMBER_ID`
-are set, `MESSAGING=simulator` for demos, otherwise click-to-chat. Prescription reading uses a self-hosted open-source vision model
-(default `qwen2.5vl:7b` on Ollama) and is on only when `RX_MODEL_URL` is set (`RX_MODEL`, `RX_MODEL_API_KEY`, `RX_TIMEOUT_MS` optional); without it Rx photos go to the pharmacist unread.
+are set, `MESSAGING=simulator` for demos, otherwise click-to-chat. Env is read from `.env` at start (see `.env.example`).
+
+Prescription reading is chosen by `RX_PROVIDER` (`server/src/modules/whatsapp/rx/config.ts`); every line still waits for the pharmacist:
+- `none`: default when nothing is set; Rx photos go to the pharmacist unread.
+- `ocr`: default when `RX_MODEL_URL` is set without `RX_PROVIDER`. OCR model (default `glm-ocr:q8_0` on Ollama; PaddleOCR-VL via vLLM) transcribes the photo, a deterministic parser drafts the lines, and the transcript (first 500 chars) goes into `ai.notes`. Env: `RX_MODEL_URL`, `RX_MODEL`, `RX_MODEL_API_KEY`, `RX_OCR_PROMPT` (default `Text Recognition:` for GLM-OCR, a generic transcribe prompt otherwise).
+- `openai_compat`: vision model in JSON-schema mode behind an OpenAI-compatible `/chat/completions` (default `qwen2.5vl:7b`). Env: `RX_MODEL_URL`, `RX_MODEL`, `RX_MODEL_API_KEY`.
+- `gemini`: native Gemini REST (`GEMINI_API_KEY`, `RX_MODEL` default `gemini-2.5-flash`). Free tier is for testing with non-patient images only; a warning is logged at start.
+- `RX_TIMEOUT_MS` (default 180000) for all. Extraction failures are kept in `ai: {status: "error", reason: refusal|incomplete|no_output|api, error}`.
 
 - `GET /whatsapp/webhook` (Meta verify: `hub.mode`, `hub.verify_token` = `WA_VERIFY_TOKEN`, echoes `hub.challenge`; 403 otherwise)
 - `POST /whatsapp/webhook` (Meta Cloud API payload: text, image, interactive button replies) → always `{ok:true}`; repeated message ids are ignored
 - `POST /whatsapp/simulate {from, text?, imageBase64?, mediaType?, profileName?}` → `{replies: string[]}` (local simulator; `imageBase64` may be a `data:` URI; `mediaType` jpeg/png/gif/webp)
+- `GET /whatsapp/rx/config` → `{provider: "none"|"ocr"|"openai_compat"|"gemini", model, url, testingOnly, warnings: string[]}`. `url` is the host only; no keys are ever returned. `testingOnly` is true for Gemini (free tier may be used by Google).
 - `GET /whatsapp/conversations` → `[{phone, customerId, customerName, messages, lastAt, lastText, lastDirection}]`
 - `GET /whatsapp/conversations/:phone` → `{phone, customer, messages:[{id, direction, kind, body, mediaUrl, providerId, createdAt}]}`
 - `GET /whatsapp/orders?status=` → `[{id, customerId, customerName, phone, source, status, fulfilment, paymentMethod, total, createdAt, lineCount, hasRx}]`

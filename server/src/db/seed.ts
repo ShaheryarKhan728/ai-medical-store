@@ -1,5 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { openDb, tx, type DB } from "./db.js";
+import { loadDotEnv } from "../env.js";
 
 // Demo data for a Lahore medical store. Prices are illustrative, per unit, in paisa.
 // [brand, salt, company, form, unitsPerStrip, stripsPerBox, rxOnly, pricePerUnitPaisa, reorderLevel]
@@ -76,6 +77,7 @@ export function seed(db: DB): void {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  loadDotEnv();
   const db = openDb();
   seed(db);
   console.log("Seeded", process.env.AMS_DB ?? "ams.db");

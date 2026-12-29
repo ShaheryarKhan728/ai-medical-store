@@ -1,19 +1,28 @@
+import { loadDotEnv } from "./env.js";
 import { buildApp } from "./app.js";
 import type { AppContext } from "./context.js";
 import { openDb } from "./db/db.js";
 import { SimulatorAdapter, clickToChat, type MessagingAdapter } from "./lib/messaging.js";
 import { startDailyScheduler } from "./modules/refills/service.js";
 import { cloudAdapterFromEnv } from "./modules/whatsapp/cloudApi.js";
-import { rxExtractorFromEnv } from "./modules/whatsapp/rx.js";
+import { describeRxConfig, rxExtractorFromEnv } from "./modules/whatsapp/rx.js";
+
+const envFiles = loadDotEnv();
 
 // Messaging: Meta Cloud API when WA_TOKEN + WA_PHONE_NUMBER_ID are set; MESSAGING=simulator for demos;
 // otherwise free click-to-chat links.
 const messaging: MessagingAdapter =
   cloudAdapterFromEnv() ?? (process.env.MESSAGING === "simulator" ? new SimulatorAdapter() : clickToChat);
 
-// Prescription reading only when RX_MODEL_URL points at a self-hosted open-source vision model (e.g. Ollama).
-const ctx: AppContext = { db: openDb(), messaging, now: () => new Date(), rx: rxExtractorFromEnv() };
+// Prescription reading: RX_PROVIDER = none | ocr | openai_compat | gemini (see modules/whatsapp/rx/config.ts).
+// RX_MODEL_URL alone means ocr with GLM-OCR; nothing set means every photo goes to the pharmacist unread.
+const rxConfig = describeRxConfig();
+const ctx: AppContext = { db: openDb(), messaging, now: () => new Date(), rx: rxExtractorFromEnv(), rxConfig };
 const app = await buildApp(ctx);
+if (envFiles.length) app.log.info({ envFiles }, "loaded .env");
+app.log.info({ rx: { provider: rxConfig.provider, model: rxConfig.model, url: rxConfig.url } }, "prescription reading");
+// One-time startup warnings (e.g. Gemini free tier is for testing with non-patient images only).
+for (const w of rxConfig.warnings) app.log.warn(w);
 
 // Daily refill run at 09:00 Asia/Karachi. Auto-send only when explicitly enabled (Cloud API costs per message).
 const scheduler = startDailyScheduler(ctx, {
