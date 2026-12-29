@@ -202,3 +202,48 @@ tr.band-90 { background: var(--yellow-bg); }
   .card > :not(.print-area) { display: none; }
   .receipt.print-area { display: block; border: 0; background: #fff; font-size: 11pt; width: 80mm; }
 }
+
+/* ---- Customer-side WhatsApp simulator (demo): looks like the customer's WhatsApp on a phone ---- */
+.wa-sim-card { display: flex; flex-direction: column; gap: 0.5rem; align-items: stretch; }
+.wa-sim-top { display: flex; gap: 0.6rem; align-items: center; }
+.wa-sim-top h2 { margin: 0; }
+.wa-logo { width: 34px; height: 34px; flex: none; }
+.wa-phone { position: relative; width: 100%; max-width: 360px; margin: 0 auto; height: 640px; display: flex; flex-direction: column;
+  border: 10px solid #111; border-radius: 34px; overflow: hidden; background: #efeae2; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.wa-status { display: flex; justify-content: space-between; padding: 4px 14px; background: #075e54; color: #fff; font-size: 11px; }
+.wa-header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #075e54; color: #fff; }
+.wa-back { font-size: 18px; }
+.wa-avatar { width: 34px; height: 34px; border-radius: 50%; background: #25d366; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.wa-title { display: flex; flex-direction: column; line-height: 1.15; flex: 1; min-width: 0; }
+.wa-title b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-title span { font-size: 12px; opacity: .85; }
+.wa-icons { letter-spacing: 6px; }
+.wa-wall { flex: 1; overflow-y: auto; padding: 10px 8px; display: flex; flex-direction: column; gap: 4px;
+  background-color: #efeae2;
+  background-image: radial-gradient(rgba(0,0,0,.045) 1.2px, transparent 1.3px), radial-gradient(rgba(0,0,0,.03) 1px, transparent 1.1px);
+  background-size: 22px 22px, 14px 14px; background-position: 0 0, 7px 9px; }
+.wa-day { align-self: center; background: #e1f2fb; color: #54656f; font-size: 11px; padding: 3px 10px; border-radius: 6px; margin: 2px 0 4px; }
+.wa-sys { align-self: center; background: #fff3c4; color: #54656f; font-size: 11px; padding: 4px 10px; border-radius: 6px; text-align: center; margin-bottom: 6px; max-width: 90%; }
+.wa-bubble { position: relative; max-width: 82%; padding: 6px 8px 4px; border-radius: 8px; font-size: 14px; line-height: 1.35; box-shadow: 0 1px .5px rgba(0,0,0,.13); color: #111b21; }
+.wa-bubble.theirs { align-self: flex-start; background: #fff; border-top-left-radius: 0; }
+.wa-bubble.mine { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 0; }
+.wa-bubble.theirs::before, .wa-bubble.mine::before { content: ""; position: absolute; top: 0; width: 8px; height: 10px; }
+.wa-bubble.theirs::before { left: -7px; background: linear-gradient(225deg, #fff 50%, transparent 50%); }
+.wa-bubble.mine::before { right: -7px; background: linear-gradient(135deg, #d9fdd3 50%, transparent 50%); }
+.wa-meta { text-align: right; font-size: 10.5px; color: #667781; margin-top: 2px; }
+.wa-ticks { color: #53bdeb; margin-left: 4px; letter-spacing: -2px; }
+.wa-photo { display: block; max-width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; margin-bottom: 4px; }
+.wa-input { display: flex; align-items: center; gap: 6px; padding: 6px; background: #f0f2f5; }
+.wa-input input { flex: 1; border: none; border-radius: 20px; padding: 9px 12px; font-size: 14px; background: #fff; min-width: 0; }
+.wa-clip { border: none; background: none; font-size: 18px; cursor: pointer; padding: 0 2px; }
+.wa-send { width: 40px; height: 40px; border-radius: 50%; border: none; background: #00a884; color: #fff; font-size: 17px; cursor: pointer; flex: none; }
+.wa-send:disabled { opacity: .6; }
+.wa-demo-tag { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); font-size: 9px; background: rgba(255,255,255,.85); color: #075e54; padding: 1px 6px; border-radius: 8px; pointer-events: none; }
+.wa-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.wa-customer-only { display: flex; justify-content: center; padding: 0.5rem 0 0; }
+.wa-customer-only .wa-sim-card { width: 100%; max-width: 430px; background: none; box-shadow: none; border: none; padding: 0; gap: 0.35rem; }
+.wa-customer-only .wa-sim-top p { display: none; }
+.wa-customer-only .wa-sim-top h2 { font-size: 1.05rem; }
+.wa-customer-only label { display: flex; align-items: center; gap: 0.5rem; }
+.wa-customer-only label input { flex: 1; padding: 0.3rem 0.5rem; }
+.wa-customer-only .wa-phone { max-width: 400px; height: calc(100vh - 205px); min-height: 480px; }

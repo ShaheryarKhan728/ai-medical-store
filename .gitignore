@@ -11,3 +11,4 @@ server/scripts/rx-bench-data/fonts/
 *.db-wal
 e2e/test-results/
 e2e/playwright-report/
+scripts/demo-video/.narration/

@@ -1,0 +1,3 @@
+whatsapp-logo.svg: the WhatsApp logo, from https://commons.wikimedia.org/wiki/File:WhatsApp.svg
+(public domain for copyright, but WhatsApp is a trademark of WhatsApp LLC / Meta).
+Used only in the internal demo simulator to show how messages look in the customer's WhatsApp.
