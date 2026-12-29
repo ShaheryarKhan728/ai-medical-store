@@ -29,6 +29,30 @@ No existing medical-store code was in this repo, so it is built from scratch.
 - Refill reorders of Rx-only medicines still go to pharmacist review. Reminders leave the medicine name out by default; a store setting can turn names on (DawaDesk names it).
 - Dashboard home: today's sales, refill revenue, khata outstanding, and a "needs attention today" panel. The refill page lists all monthly patients. POS lines show batch + expiry and a printable receipt. The reorder list includes missed demand.
 
+### 2b. M6 — Integration with an existing POS ("lite mode")
+Goal: a store that keeps its current POS still gets refill reminders, the expiry radar, khata
+reminders and the WhatsApp bot. DawaDesk and Beejek both sell this "keep your POS" entry.
+
+Targets in Pakistan (research §3.1): **PharNix** (desktop, offline SQLite + cloud sync),
+**KarobarPlus** (browser or offline Windows), **SellyPOS** (Windows offline), plus generic
+Excel/CSV exports, which most local POS software can produce. None of them publishes an API, so
+the integration works over files and a small push API rather than vendor APIs:
+
+1. **Import profiles:** saved column mappings for each POS's export of sales, customers and
+   stock (CSV/XLSX). Built-in presets for PharNix, KarobarPlus, SellyPOS and "generic" are
+   placeholders until we have real sample exports. The owner can also map columns in the UI.
+2. **Ingest API:** `POST /api/integrations/:sourceId/{sales,customers,stock}` with a per-source
+   API key, idempotent on the external id. Any POS vendor, a sync script or Zapier-style tool can
+   push to it.
+3. **Sync agent (later):** a small Windows tray app that watches the POS export folder (or reads
+   PharNix's local SQLite, read-only) and pushes to the ingest API.
+4. **Store mode:** `pos_mode = 'builtin' | 'external'`. In external mode, imported sales record
+   history and enrol refills but don't deduct our stock. Stock comes from the stock snapshot
+   import, which replaces quantities per batch. Our counter POS screen is hidden.
+5. Medicines are matched by external code, barcode, or brand + strength (fuzzy). Unmatched lines
+   go to a review list.
+6. Every external record keeps its `external_id` + `source_id`, so re-importing never duplicates.
+
 Out of MVP (later): rider app + delivery OTP, FBR fiscal invoices, payment-gateway APIs for
 JazzCash/Easypaisa (MVP records the method and sends a pay note), multi-branch, loyalty points,
 distributor ordering over WhatsApp.
@@ -85,3 +109,4 @@ distributor ordering over WhatsApp.
    prescription images (Claude Opus 5.6 requirement).
 5. Re-check current Punjab/Sindh/ICT e-pharmacy rules before taking online orders.
 6. Name the medicine in refill reminders (DawaDesk does) or keep names out (privacy default)?
+7. Which POS systems the first stores actually use, and a sample export file (sales, customers, stock) from each, to replace the placeholder presets.
