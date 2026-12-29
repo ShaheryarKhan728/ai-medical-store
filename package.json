@@ -2,11 +2,17 @@
   "name": "ai-medical-store",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["server", "web"],
+  "workspaces": [
+    "server",
+    "web"
+  ],
   "scripts": {
     "dev": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "build:web": "npm run build -w web",
     "test": "npm test -w server",
-    "typecheck": "npm run typecheck -w server",
+    "test:web": "npm test -w web",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "seed": "npm run seed -w server"
   }
 }

@@ -15,3 +15,5 @@ npm run seed      # creates server/ams.db with a demo Lahore store
 npm run dev       # API on http://localhost:3000
 npm test
 ```
+
+Run the dashboard: `npm run dev:web` (with `npm run dev` running) and open http://localhost:5173. Vite proxies `/api` to the API on port 3000. `npm run build:web` builds an installable PWA into `web/dist` ("Add to Home screen" on the phone); `npm run test:web` runs the dashboard tests.
