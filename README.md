@@ -120,6 +120,23 @@ of `npx playwright install chromium`, set `PW_CHROMIUM_PATH` to its executable (
 `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e`). The specs are in `e2e/specs/`, the test settings in
 `e2e/playwright.config.ts`, and `e2e/serve.mjs` starts the servers with their settings set in code.
 
+## Put it online on Render (free demo)
+
+The repo has a Render Blueprint (`render.yaml`): one web service that runs the API and serves the dashboard.
+
+1. Sign in at https://dashboard.render.com with GitHub. Allow Render to see the
+   `ai-medical-store` repository when GitHub asks.
+2. **New → Blueprint**, pick `ShaheryarKhan728/ai-medical-store`, then **Apply**.
+3. Render asks for **ACCESS_PASSWORD**. Choose a password: anyone opening the site must type it
+   (any user name), because the app has no staff login yet. Leave **GEMINI_API_KEY** empty, or add a
+   free key and change `RX_PROVIDER` to `gemini` (test images only).
+4. Wait for the first build (about 3–5 min), then open `https://ai-medical-store-xxxx.onrender.com`.
+   Every push to `develop` redeploys automatically.
+
+On the free plan the service sleeps after about 15 minutes idle (the first visit then takes ~1 min) and the database resets
+on every restart or deploy. The demo store is seeded again, which is fine for a demo. For real data, move to a paid plan
+with a disk; the commented lines in `render.yaml` show how.
+
 ## Prescription reading
 
 Every prescription photo becomes an order in the pharmacist queue. A reader only drafts lines;

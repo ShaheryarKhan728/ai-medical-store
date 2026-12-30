@@ -6,6 +6,8 @@ import { SimulatorAdapter, clickToChat, type MessagingAdapter } from "./lib/mess
 import { startDailyScheduler } from "./modules/refills/service.js";
 import { cloudAdapterFromEnv } from "./modules/whatsapp/cloudApi.js";
 import { describeRxConfig, rxExtractorFromEnv } from "./modules/whatsapp/rx.js";
+import { seed } from "./db/seed.js";
+import { registerWeb } from "./web.js";
 
 const envFiles = loadDotEnv();
 
@@ -18,7 +20,10 @@ const messaging: MessagingAdapter =
 // RX_MODEL_URL alone means ocr with GLM-OCR; nothing set means every photo goes to the pharmacist unread.
 const rxConfig = describeRxConfig();
 const ctx: AppContext = { db: openDb(), messaging, now: () => new Date(), rx: rxExtractorFromEnv(), rxConfig };
+// SEED_DEMO=1: fill an empty database with the demo store (hosted demos with no persistent disk).
+if (process.env.SEED_DEMO === "1") seed(ctx.db);
 const app = await buildApp(ctx);
+if (await registerWeb(app)) app.log.info("serving the dashboard from web/dist");
 if (envFiles.length) app.log.info({ envFiles }, "loaded .env");
 app.log.info({ rx: { provider: rxConfig.provider, model: rxConfig.model, url: rxConfig.url } }, "prescription reading");
 // One-time startup warnings (e.g. Gemini free tier is for testing with non-patient images only).
