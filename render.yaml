@@ -1,0 +1,31 @@
+# Render Blueprint: one web service that runs the API and serves the dashboard.
+# Render dashboard → New → Blueprint → pick this repo. Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: ai-medical-store
+    runtime: node
+    branch: develop
+    plan: free            # free: sleeps when idle, and data resets on every deploy/restart (demo data re-seeds)
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SEED_DEMO          # fill an empty database with the demo store on start
+        value: "1"
+      - key: MESSAGING          # simulator = WhatsApp runs inside the app (no Meta account needed)
+        value: simulator
+      - key: RX_PROVIDER        # none | gemini (free key, TEST images only) | ocr | openai_compat
+        value: none
+      - key: ACCESS_PASSWORD    # site password for the public URL (no staff login yet); Render asks for it
+        sync: false
+      - key: GEMINI_API_KEY     # optional; only used with RX_PROVIDER=gemini
+        sync: false
+    # For data that survives restarts: switch to a paid plan, add a disk and point AMS_DB at it:
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # and add envVar AMS_DB=/var/data/ams.db

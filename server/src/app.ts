@@ -9,6 +9,7 @@ import { plugin as whatsapp } from "./modules/whatsapp/index.js";
 import { plugin as reports } from "./modules/reports/index.js";
 import { plugin as core } from "./modules/core.js";
 import { plugin as integrations } from "./modules/integrations/index.js";
+import { registerAccessPassword } from "./access.js";
 
 export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   const app = Fastify({ logger: process.env.NODE_ENV !== "test" && !process.env.VITEST });
@@ -21,6 +22,7 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
     return reply.status(status).send({ error: (err as Error).message });
   });
 
+  registerAccessPassword(app);
   app.get("/api/health", async () => ({ ok: true, messaging: ctx.messaging.name }));
   await app.register(core, { prefix: "/api", ctx });
   await app.register(inventory, { prefix: "/api/inventory", ctx });
